@@ -73,8 +73,8 @@
           : PX + 9 > o.x + 6 && PX - 9 < o.x + o.w - 6 && y < o.h - 7;
         if (hit) { state = 'over'; shake = .35; flash = .5; tIdle = 0; const sc = Math.round(px / M); if (sc > best) { best = sc; newBest = true; try { localStorage.setItem('summitDashBest', best); } catch (e) {} } bestEl.textContent = best; }
       }
-      chais = chais.filter(k => { if (Math.abs(k.x - PX) < 20 && Math.abs(k.y - (y + 34)) < 40) { chai++; window.__bell && window.__bell(.05); return false; } return true; });
-      if (px / M >= nextStone) { nextStone += 100; window.__bell && window.__bell(.07); }
+      chais = chais.filter(k => { if (Math.abs(k.x - PX) < 20 && Math.abs(k.y - (y + 34)) < 40) { chai++; return false; } return true; });
+      if (px / M >= nextStone) { nextStone += 100; }
       const sc = Math.round(px / M); scoreEl.textContent = sc; if (sc > best) bestEl.textContent = sc;
     } else { tIdle += dt; flash = Math.max(0, flash - dt); }
     shake = Math.max(0, shake - dt);

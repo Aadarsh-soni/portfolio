@@ -342,7 +342,7 @@
     root.style.setProperty('--beanie', i >= 8 ? 1 : 0);
     root.style.setProperty('--flagup', s.id === 'summit' ? 1 : 0);
     if (LINES[s.id]) say(LINES[s.id]);
-    if (window.__camp) window.__camp(s.id.startsWith('camp') || s.id === 'basecamp'); if (window.__bell && (PLATEAU.has(s.id)) && i > 0) window.__bell(.1);
+    if (window.__camp) window.__camp(s.id.startsWith('camp') || s.id === 'basecamp');
     const meta = $('meta[name="theme-color"]'); if (meta) meta.content = SCENES[s.id].skyTop;
   }
   STOPS.forEach((s, i) => { const el = document.getElementById(s.id); if (el) ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 55%', onToggle: self => self.isActive && setStop(i) }); });
@@ -417,16 +417,12 @@
   $$('.kiosk,.stack,.phones').forEach(el => { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Open case study'); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }); });
   window.__pause = on => { if (!lenis) return; on ? lenis.stop() : lenis.start(); };
 
-  /* ================= SOUND: wind and a temple bell (synthesised) ================= */
+  /* ================= SOUND: soft wind (synthesised) under one calm piano track ================= */
   const soundBtn = $('#soundBtn'); let ac = null, windGain = null, windLevel = .35, soundOn = false, campOn = false;
-  function bell(vol = .16) {
-    if (!ac || !soundOn) return; const t = ac.currentTime;
-    [[1, 1], [2.76, .5], [5.4, .25], [8.9, .12]].forEach(([m, a]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 523.25 * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * a, t + .008); g.gain.exponentialRampToValueAtTime(.0004, t + 3.2 / Math.sqrt(m)); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 3.4); });
-  }
-  window.__bell = bell;
+  const music = new Audio('assets/music/calm.m4a'); music.loop = true; music.preload = 'none'; music.volume = 0;
   function label() { $('.sound__txt', soundBtn).textContent = soundOn ? 'Sound on' : 'Sound off'; }
   function syncCamp() {
-    if (windGain) windGain.gain.linearRampToValueAtTime(soundOn ? (.09 * windLevel + .03) * (campOn ? .45 : 1) : 0, ac.currentTime + 1.2);
+    if (windGain) windGain.gain.linearRampToValueAtTime(soundOn ? (.05 * windLevel + .015) * (campOn ? .45 : 1) : 0, ac.currentTime + 1.2);
   }
   window.__wind = lvl => { windLevel = lvl; if (ac) syncCamp(); };
   window.__camp = on => { campOn = on; if (ac) syncCamp(); };
@@ -442,6 +438,8 @@
       windGain = ac.createGain(); windGain.gain.value = 0; src.connect(bp); bp.connect(windGain); windGain.connect(ac.destination); src.start();
     }
     if (ac) { ac.resume(); syncCamp(); }
+    if (soundOn) music.play().catch(() => {});
+    gsap.to(music, { volume: soundOn ? .4 : 0, duration: 1.6, ease: 'none', overwrite: true, onComplete() { if (!soundOn) music.pause(); } });
     soundBtn.setAttribute('aria-pressed', soundOn); label();
   });
 
@@ -465,7 +463,7 @@
   /* ================= LOADER & INTRO ================= */
   function start(withSound) {
     document.body.classList.remove('is-loading');
-    if (withSound && !soundOn) { soundBtn.click(); bell(.2); }
+    if (withSound && !soundOn) soundBtn.click();
     buildWall(); ScrollTrigger.refresh(); buildWall();
     if (lenis) lenis.start();
     if (REDUCED) { $('#loader').remove(); setStop(0); return; }
