@@ -649,3 +649,5 @@ body.is-3d{--wall-w:clamp(230px,24vw,400px)}
 .camp .statrow{margin-bottom:16px}
 
 @media (min-width:821px){body.is-3d .bubble,body.is-3d .climber.is-flip .bubble{translate:-88% 0;max-width:180px}}
+
+.loader{display:none!important}

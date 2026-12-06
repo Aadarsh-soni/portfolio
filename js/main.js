@@ -487,9 +487,6 @@
   ScrollTrigger.addEventListener('refreshInit', () => { if (!document.body.classList.contains('is-loading')) buildWall(); });
   const num = $('#loaderNum'), lo = { v: 0 };
   const ready = new Promise(r => { if (document.readyState === 'complete') r(); else addEventListener('load', r); setTimeout(r, 3500); });
-  const gate = () => ready.then(() => { $('#loaderTxt').hidden = true; const g = $('#gate'); g.hidden = false; if (!REDUCED) gsap.from(g.children, { opacity: 0, y: 14, stagger: .08, duration: .5 }); $('#enterSound').focus(); });
-  $('#enterSound').addEventListener('click', () => start(true));
-  $('#enterQuiet').addEventListener('click', () => start(false));
-  if (REDUCED) gate();
-  else gsap.to(lo, { v: 100, duration: 1.4, ease: 'power1.inOut', onUpdate: () => num.textContent = Math.round(lo.v), onComplete: gate });
+  /* no loading screen: the page opens and the rope drops straight away */
+  ready.then(() => start(false));
 })();
