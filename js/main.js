@@ -15,7 +15,7 @@
   /* v5: one calm palette for the whole page, so every scene resolves to the same colours */
   if (USE3D) Object.keys(SCENES).forEach(k => { SCENES[k] = Object.assign({}, SCENES[k], { skyTop: '#FAFAF7', skyBot: '#FAFAF7', fx: 'none', jacket: '#16171a', lean: 0 }); });
   { const cl = $('#v5clouds'), shape = '<svg viewBox="0 0 200 80"><path d="M28 70 a22 22 0 0 1 4-43 a30 30 0 0 1 56-10 a26 26 0 0 1 46 8 a24 24 0 0 1 34 22 a20 20 0 0 1-8 23 Z" fill="#fff" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"/><path d="M52 58 h46 M112 58 h30" fill="none" stroke="#16171a" stroke-width="1.6" stroke-linecap="round"/></svg>';
-    if (cl) cl.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="top:${(-292 + i * 24 + rnd() * 10).toFixed(0)}vh;left:${(rnd() * 92 - 6).toFixed(0)}%;width:${(120 + rnd() * 190).toFixed(0)}px;opacity:${(.75 + rnd() * .25).toFixed(2)};animation-duration:${(50 + rnd() * 60).toFixed(0)}s;animation-delay:-${(rnd() * 60).toFixed(0)}s">${shape}</i>`).join(''); }
+    if (cl) cl.innerHTML = Array.from({ length: 7 }, (_, i) => `<i style="top:${(-280 + i * 54 + rnd() * 16).toFixed(0)}vh;left:${(rnd() * 92 - 6).toFixed(0)}%;width:${(120 + rnd() * 190).toFixed(0)}px;opacity:${(.75 + rnd() * .25).toFixed(2)};animation-duration:${(50 + rnd() * 60).toFixed(0)}s;animation-delay:-${(rnd() * 60).toFixed(0)}s">${shape}</i>`).join(''); }
 
   /* ================= RENDER CONTENT ================= */
   const kioskSVG = `<svg viewBox="0 0 300 420" role="img" aria-label="Illustration of a health-screening kiosk">

@@ -18,7 +18,7 @@
     GY = Hh * (mobile ? .9 : .87); HANG = Hh * .5 + FH * (mobile ? .52 : .6); TOP = (GY - HANG) / U + CL;
     const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7321);
     rows = [[TOP, -.14, 0]]; for (let y = TOP - .45; y > .5; y -= .5 + rnd() * .9) rows.push([y, -.34 - rnd() * .5, rnd()]); rows.push([0, -.5, 0]); rows.push([-14, -.5, 0]);
-    stars = Array.from({ length: mobile ? 14 : 34 }, () => [rnd(), rnd() * .8, .5 + rnd(), rnd() * 6]); drops = Array.from({ length: mobile ? 40 : 110 }, () => [rnd(), rnd(), .7 + rnd() * .6]); gusts = Array.from({ length: mobile ? 4 : 8 }, () => [rnd(), .08 + rnd() * .8, .6 + rnd() * .8]);
+    stars = Array.from({ length: mobile ? 10 : 18 }, () => [rnd(), rnd() * .8, .5 + rnd(), rnd() * 6]); drops = Array.from({ length: mobile ? 26 : 60 }, () => [rnd(), rnd(), .7 + rnd() * .6]); gusts = Array.from({ length: mobile ? 3 : 5 }, () => [rnd(), .08 + rnd() * .8, .6 + rnd() * .8]);
     tufts = Array.from({ length: 16 }, () => [-4 + rnd() * 30, .5 + rnd() * .8]);
   }
 
@@ -31,41 +31,29 @@
   function limb(ax, ay, j) { c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(2 * j[0] - (ax + j[2]) / 2, 2 * j[1] - (ay + j[3]) / 2, j[2], j[3]); c.stroke(); }
   function blob(x, y, rx, ry, rot) { c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, 6.2832); c.fill(); c.stroke(); }
 
-  /* the climber, drawn in ink: outlined limbs, jacket, backpack, scarf, boots and a beanie.
-     hx, hy: hip on screen. All pose numbers are fractions of the figure's height. face: -1 looks left, 0 looks at us. */
-  function tube(ax, ay, j, w, lw) {
-    const path = () => { c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(2 * j[0] - (ax + j[2]) / 2, 2 * j[1] - (ay + j[3]) / 2, j[2], j[3]); };
-    c.strokeStyle = INK; c.lineWidth = w + lw * 2; path(); c.stroke(); c.strokeStyle = PAPER; c.lineWidth = w; path(); c.stroke(); c.strokeStyle = INK; c.lineWidth = lw;
-  }
+  /* the climber: a thin-line stick figure. One line for the body, straight limbs with sharp elbows and knees,
+     a round head with a tuft of hair, dot eyes and a smile, small hands and shoes.
+     hx, hy: hip on screen. Pose numbers are fractions of the figure's height. */
   function figure(hx, hy, P) {
-    const H = FH, X = x => hx + x * H, Y = y => hy - y * H, lw = Math.max(2, H * .0115), sd = Math.abs(P.face), fr = 1 - sd;
+    const H = FH, X = x => hx + x * H, Y = y => hy - y * H, lw = Math.max(1.8, H * .0095), fr = 1 - Math.abs(P.face);
     c.lineWidth = lw; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = INK; c.fillStyle = PAPER;
-    const sh = [P.lean * .27, .27], hd = [P.lean * .45 + P.face * .014, .435];
-    const leg = (f, sign, ox) => { const j = joint(X(ox), Y(.012), X(f[0]), Y(f[1]), H * .225, H * .225, sign); tube(X(ox), Y(.012), j, H * .05, lw); c.fillStyle = INK; c.beginPath(); c.ellipse(j[2] + (P.face * .9 + f[2] * fr * .7) * H * .026, j[3] + H * .004, H * .05, H * .023, 0, 0, 6.2832); c.fill(); c.fillStyle = PAPER; };
-    const arm = (h, sign, ox) => { const ax = X(sh[0] + ox), ay = Y(sh[1] - .035), j = joint(ax, ay, X(h[0]), Y(h[1]), H * .155, H * .155, sign); tube(ax, ay, j, H * .04, lw); blob(j[2], j[3], H * .029, H * .029, 0); };
-    leg(P.fL, P.kL, -.034 * fr); leg(P.fR, P.kR, .034 * fr);
-    c.save(); c.translate(X(0), Y(0)); c.rotate(P.lean * .5);
-    /* backpack with a bedroll: behind the back in profile, peeking out at the sides from the front */
-    const bx = -P.face * H * .1; c.globalAlpha = 1; if (sd > .05) { c.globalAlpha = Math.min(1, sd * 1.4); c.beginPath(); c.roundRect(bx - H * .058, -H * .27, H * .116, H * .2, H * .03); c.fill(); c.stroke(); c.beginPath(); c.moveTo(bx - H * .058, -H * .15); c.lineTo(bx + H * .058, -H * .15); c.stroke(); blob(bx, -H * .292, H * .066, H * .026, 0); c.globalAlpha = 1; }
-    else { c.beginPath(); c.roundRect(-H * .1, -H * .275, H * .2, H * .19, H * .03); c.fill(); c.stroke(); blob(0, -H * .3, H * .115, H * .024, 0); }
-    /* jacket */
-    const a = H * .08 * (1 - .22 * sd), b = H * .066 * (1 - .18 * sd), t = -H * .3;
-    c.beginPath(); c.moveTo(-b, H * .012); c.lineTo(-a, t + H * .05); c.quadraticCurveTo(-a, t, -a + H * .04, t); c.lineTo(a - H * .04, t); c.quadraticCurveTo(a, t, a, t + H * .05); c.lineTo(b, H * .012); c.quadraticCurveTo(0, H * .03, -b, H * .012); c.closePath(); c.fill(); c.stroke();
-    c.lineWidth = lw * .7; const zx = P.face * H * .034; c.beginPath(); c.moveTo(zx, t + H * .03); c.lineTo(zx, H * .0); c.moveTo(-b * .96, -H * .03); c.quadraticCurveTo(0, -H * .016, b * .96, -H * .03); c.stroke();
-    if (fr > .3) { c.globalAlpha = fr; c.beginPath(); c.moveTo(-H * .046, t + H * .004); c.lineTo(-H * .05, -H * .11); c.moveTo(H * .046, t + H * .004); c.lineTo(H * .05, -H * .11); c.stroke(); c.globalAlpha = 1; }
-    c.lineWidth = lw; c.restore();
-    arm(P.hL, P.eL, -.062 * fr); arm(P.hR, P.eR, .062 * fr);
-    /* scarf: a dark band at the neck with a tail that moves in the wind */
-    const nx = X(P.lean * .31 + P.face * .008), ny = Y(.315), dir = P.face < -.3 ? 1 : 1, tw = Math.sin(tSec * 5) * H * .012 * (1 + P.wind * 2);
-    c.fillStyle = INK; c.beginPath(); c.roundRect(nx - H * .052, ny - H * .016, H * .104, H * .034, H * .015); c.fill();
-    c.lineWidth = H * .024; c.beginPath(); c.moveTo(nx + dir * H * .03, ny + H * .004); c.quadraticCurveTo(nx + dir * H * (.085 + P.wind * .03), ny + H * .012 - tw - P.wind * H * .03, nx + dir * H * (.13 + P.wind * .05), ny + H * .045 + tw - P.wind * H * .05); c.stroke(); c.lineWidth = lw; c.fillStyle = PAPER;
-    /* head, beanie and face */
-    const cx = X(hd[0]), cy = Y(hd[1]), r = H * .1, fx = P.face * r * .4; blob(cx, cy, r, r, 0);
-    c.fillStyle = INK; c.beginPath(); c.arc(cx, cy, r * 1.05, Math.PI + .34, -.34); c.closePath(); c.fill();
-    c.fillStyle = PAPER; c.beginPath(); c.roundRect(cx - r * 1.1, cy - r * .5, r * 2.2, r * .3, r * .12); c.fill(); c.stroke(); blob(cx + fx * .2, cy - r * 1.18, r * .24, r * .24, 0);
-    c.fillStyle = INK; [-.3, .3].forEach(k => { c.beginPath(); c.arc(cx + fx + k * r, cy + r * .12, r * .07, 0, 6.2832); c.fill(); });
-    c.lineWidth = lw * .85; c.beginPath(); c.moveTo(cx + fx - r * .3, cy + r * .46); c.quadraticCurveTo(cx + fx, cy + r * .7, cx + fx + r * .3, cy + r * .46); c.stroke(); c.fillStyle = PAPER; c.lineWidth = lw;
-    return cy - r * 1.42;
+    const sh = [P.lean * .3, .3], hd = [P.lean * .46 + P.face * .02, .43];
+    const seg = (ax, ay, j) => { c.beginPath(); c.moveTo(ax, ay); c.lineTo(j[0], j[1]); c.lineTo(j[2], j[3]); c.stroke(); };
+    const leg = (f, sign) => { const j = joint(X(0), Y(0), X(f[0]), Y(f[1]), H * .225, H * .225, sign); seg(X(0), Y(0), j); const d = P.face * .9 + f[2] * fr; blob(j[2] + d * H * .034, j[3] - H * .004, H * .044, H * .015, d * -.12); };
+    const arm = (h, sign) => { const ax = X(sh[0]), ay = Y(sh[1]), j = joint(ax, ay, X(h[0]), Y(h[1]), H * .165, H * .165, sign); seg(ax, ay, j); const a = Math.atan2(j[3] - j[1], j[2] - j[0]); blob(j[2] + Math.cos(a) * H * .02, j[3] + Math.sin(a) * H * .02, H * .028, H * .017, a); };
+    leg(P.fL, P.kL); leg(P.fR, P.kR);
+    c.beginPath(); c.moveTo(X(0), Y(0)); c.quadraticCurveTo(X(P.lean * .08), Y(.16), X(sh[0]), Y(sh[1] + .02)); c.stroke();
+    arm(P.hL, P.eL); arm(P.hR, P.eR);
+    const cx = X(hd[0]), cy = Y(hd[1]), r = H * .105, fx = P.face * r * .42; blob(cx, cy, r, r, 0);
+    /* a tuft of hair swept back from where he is looking */
+    c.lineWidth = lw * .9; const hs = P.face < -.3 ? 1 : -1; c.beginPath();
+    [[-.1, .55, 1.0], [.08, .7, 1.12], [.24, .78, 1.0], [.38, .7, .82]].forEach(([a0, len, up]) => { const bx = cx - hs * r * .1 + hs * a0 * r, by = cy - r * .96 + Math.abs(a0) * r * .1; c.moveTo(bx, by); c.quadraticCurveTo(bx + hs * len * r * .5, by - r * .3 * up, bx + hs * len * r, by - r * .12 * up); }); c.stroke();
+    /* eyes: two small upright ovals; they close for a blink */
+    const blink = (tSec % 3.6) < .13; c.fillStyle = INK;
+    [-.2, .2].forEach(k => { c.beginPath(); c.ellipse(cx + fx + k * r, cy - r * .1, r * .07, blink ? r * .015 : r * .13, 0, 0, 6.2832); c.fill(); });
+    c.beginPath(); c.moveTo(cx + fx - r * .42, cy + r * .3); c.quadraticCurveTo(cx + fx - r * .05, cy + r * .72, cx + fx + r * .46, cy + r * .28); c.stroke();
+    c.fillStyle = PAPER; c.lineWidth = lw;
+    return cy - r * 1.3;
   }
 
   W3.init = function (canvas, opts = {}) {
@@ -84,7 +72,7 @@
     requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; tSec += dt;
     pC += (pT - pC) * Math.min(1, dt * 9);
     if (it >= 0) it += dt; if (it >= 0 && it < T_END && pT > .004) it = T_END;
-    const u = sm(0, P0, pC), feet = lerp(GY, HANG, u), h = (GY - HANG) / U * u + CL * pC, Y = w => feet + (h - w) * U;
+    const grab = sm(0, P0 * .45, pC), u = sm(P0 * .45, P0 * 1.7, pC), feet = lerp(GY, HANG, u), h = (GY - HANG) / U * u + CL * pC, Y = w => feet + (h - w) * U;
     const sx = mobile ? 0 : U * 1.9 * sm(.94, .985, pC), RXe = RX + sx, lw = Math.max(2, FH * .0115);
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh); c.lineCap = c.lineJoin = 'round';
 
@@ -96,10 +84,10 @@
     if (sunK > .01) { c.globalAlpha = sunK; c.lineWidth = lw; blob(skx, sky, sr, sr, 0); c.beginPath(); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832 + tSec * .15, r1 = sr * 1.35, r2 = sr * (k % 2 ? 1.7 : 1.95); c.moveTo(skx + Math.cos(a) * r1, sky + Math.sin(a) * r1); c.lineTo(skx + Math.cos(a) * r2, sky + Math.sin(a) * r2); } c.stroke(); }
     if (night > .01) {
       c.globalAlpha = night; c.lineWidth = lw; c.beginPath(); c.arc(skx, sky, sr, .9, 5.4); c.quadraticCurveTo(skx + sr * .15, sky, skx + Math.cos(.9) * sr, sky + Math.sin(.9) * sr); c.closePath(); c.fill(); c.stroke();
-      c.lineWidth = lw * .6; c.beginPath(); stars.forEach(([x, y, s2, ph]) => { const px = x * W, py = y * Hh, r = (3 + s2 * 4) * (.7 + .3 * Math.sin(tSec * 2 + ph)); c.moveTo(px - r, py); c.lineTo(px + r, py); c.moveTo(px, py - r); c.lineTo(px, py + r); }); c.stroke();
+      c.globalAlpha = night * .5; c.lineWidth = lw * .6; c.beginPath(); stars.forEach(([x, y, s2, ph]) => { const px = x * W, py = y * Hh, r = (3 + s2 * 4) * (.7 + .3 * Math.sin(tSec * 2 + ph)); c.moveTo(px - r, py); c.lineTo(px + r, py); c.moveTo(px, py - r); c.lineTo(px, py + r); }); c.stroke();
     }
-    if (wind > .01) { c.globalAlpha = wind * .8; c.lineWidth = lw * .7; c.beginPath(); gusts.forEach(([x, y, s2], i) => { const L = W * .22 * s2, px = ((x * 1.6 - tSec * .13 * (1 + s2 * .4)) % 1.6 + 1.6) % 1.6 * W - W * .3, py = y * Hh + Math.sin(tSec + i) * 6; c.moveTo(px + L, py); c.lineTo(px + 18, py); c.bezierCurveTo(px - 8, py, px - 8, py - 22, px + 10, py - 20); c.bezierCurveTo(px + 20, py - 18, px + 18, py - 8, px + 10, py - 9); }); c.stroke(); }
-    if (rain > .01) { c.globalAlpha = rain * .75; c.lineWidth = lw * .55; c.beginPath(); drops.forEach(([x, y, s2]) => { const py = ((y + tSec * .9 * s2) % 1) * (Hh + 40) - 20, px = x * (W + 160) - py * .22; c.moveTo(px, py); c.lineTo(px - 5 * s2, py + 22 * s2); }); c.stroke(); }
+    if (wind > .01) { c.globalAlpha = wind * .32; c.lineWidth = lw * .7; c.beginPath(); gusts.forEach(([x, y, s2], i) => { const L = W * .22 * s2, px = ((x * 1.6 - tSec * .13 * (1 + s2 * .4)) % 1.6 + 1.6) % 1.6 * W - W * .3, py = y * Hh + Math.sin(tSec + i) * 6; c.moveTo(px + L, py); c.lineTo(px + 18, py); c.bezierCurveTo(px - 8, py, px - 8, py - 22, px + 10, py - 20); c.bezierCurveTo(px + 20, py - 18, px + 18, py - 8, px + 10, py - 9); }); c.stroke(); }
+    if (rain > .01) { c.globalAlpha = rain * .3; c.lineWidth = lw * .55; c.beginPath(); drops.forEach(([x, y, s2]) => { const py = ((y + tSec * .9 * s2) % 1) * (Hh + 40) - 20, px = x * (W + 160) - py * .22; c.moveTo(px, py); c.lineTo(px - 5 * s2, py + 22 * s2); }); c.stroke(); }
     c.globalAlpha = 1;
 
     /* ground */
@@ -138,16 +126,16 @@
     if (it >= 0) {
       const wt = clamp((it - T_WALK) / WALK, 0, 1), walking = it >= T_WALK && wt < 1;
       if (wt >= 1 && !arrived) { arrived = true; waveT = 2.4; }
-      const mant = sm(PM, .996, pC), m2 = sm(.984, 1, pC), cw = u * (1 - mant);
+      const mant = sm(PM, .996, pC), m2 = sm(.984, 1, pC), cw = grab * (1 - mant);
       if (m2 > .92 && !onTop) onTop = true; else if (m2 < .5) onTop = false;
       const wv = waveT > 0 && cw < .2 && m2 < .5 ? 1 : 0; if (waveT > 0) waveT -= dt;
       wk.walk = lerp(wk.walk, walking ? 1 : 0, Math.min(1, dt * 8)); wk.wave = lerp(wk.wave, wv, Math.min(1, dt * 8));
       const xStart = W + FH * .45, eo = 1 - Math.pow(1 - wt, 2);
       let x = lerp(xStart, RXe + FH * .5, eo); if (walking) stride += dt * 7.5;
-      const hipY = feet - FH * .445; x = lerp(x, ropeX(hipY) + FH * .25, cw > 0 ? u : 0); x = lerp(x, RXe - FH * .62, m2);
+      const hipY = feet - FH * .445; x = lerp(x, ropeX(hipY) + FH * .25, grab); x = lerp(x, RXe - FH * .62, m2);
       const s = Math.sin(h * 2.3), ws = Math.sin(stride), wc = Math.cos(stride), W1 = wk.walk, mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2] || 0, b[2] || 0, t)];
       /* standing, facing us */
-      let hL = [-.115, .03], hR = [.115, .03], fL = [-.06, -.445, -1], fR = [.06, -.445, 1], kL = -.12, kR = .12, eL = .5, eR = -.5, face = 0, lean = 0;
+      let hL = [-.135, .0], hR = [.135, .0], fL = [-.06, -.445, -1], fR = [.06, -.445, 1], kL = -.12, kR = .12, eL = .9, eR = -.9, face = 0, lean = 0;
       /* walking to the left */
       hL = mix(hL, [.11 * ws, .05], W1); hR = mix(hR, [-.11 * ws, .05], W1); fL = mix(fL, [-.13 * ws, -.445 + Math.max(0, .07 * wc), 0], W1); fR = mix(fR, [.13 * ws, -.445 + Math.max(0, -.07 * wc), 0], W1);
       kL = lerp(kL, 1, W1); kR = lerp(kR, 1, W1); eL = lerp(eL, -1, W1); eR = lerp(eR, -1, W1); face = lerp(face, -1, W1); lean = lerp(lean, -.08, W1);

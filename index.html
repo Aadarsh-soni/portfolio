@@ -30,8 +30,8 @@
 <!-- BACKDROP (2D fallback): sky, sun, ridges, weather -->
 <div class="world" aria-hidden="true">
   <div class="v5 v5-bg"></div>
-  <svg class="v5 v5-mt v5-mt--far" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice"><path d="M0 420 V250 L120 170 L210 230 L360 90 L470 190 L560 140 L700 260 L840 120 L930 200 L1060 60 L1190 210 L1290 150 L1420 240 L1520 180 L1600 230 V420 Z" fill="#fff" stroke="#16171a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M360 90 L400 126 L372 132 L352 118 L330 124 M1060 60 L1104 110 L1072 116 L1050 100 L1026 106 M840 120 L872 148 L846 152 L828 142 L812 146 M380 150 l-30 50 M400 170 l-24 40 M1080 140 l-34 56 M1104 160 l-26 44 M860 170 l-22 38 M140 200 l-20 34 M580 180 l-20 34 M1300 190 l-22 36" fill="none" stroke="#16171a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-  <svg class="v5 v5-mt v5-mt--near" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300 V210 L140 130 L260 200 L420 110 L560 220 L700 150 L860 230 L1010 120 L1160 215 L1300 140 L1440 220 L1600 160 V300 Z" fill="#fff" stroke="#16171a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M430 150 l-26 44 M450 172 l-20 34 M1020 160 l-28 46 M1042 180 l-20 34 M150 170 l-18 30 M710 180 l-18 30 M1310 176 l-20 34" fill="none" stroke="#16171a" stroke-width="1.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="v5 v5-mt v5-mt--far" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice"><path d="M0 420 V300 C120 300 190 150 330 150 C450 150 470 260 600 260 C720 260 760 90 900 90 C1030 90 1060 240 1190 240 C1300 240 1330 140 1440 140 C1520 140 1560 200 1600 220 V420 Z" fill="#fff" stroke="#16171a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="v5 v5-mt v5-mt--near" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300 V200 C100 200 150 120 270 120 C400 120 430 220 570 220 C690 220 720 140 840 140 C960 140 1000 230 1130 230 C1240 230 1280 150 1390 150 C1480 150 1540 200 1600 210 V300 Z" fill="#fff" stroke="#16171a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
   <div class="v5 v5-clouds" id="v5clouds"></div>
   <div class="sky"></div>
   <canvas class="stars" id="stars"></canvas>
@@ -112,24 +112,19 @@
       <span class="line"><span class="split">Hi,</span> <span class="split">I'm</span> <span class="aa"><em class="aa__note" aria-hidden="true">(two a's, yes)</em><span class="split">Aadarsh.</span></span></span>
       <span class="line line--serif"><span class="split">Product Designer.</span></span>
     </h1>
-    <p class="hero__sub" data-reveal>&amp; part-time <u>mountain person</u>.</p>
-    <p class="hero__lede" data-reveal>I design mobile and web products end to end, then build them in Flutter and Next.js. This page is the whole route so far, from school to the summit.</p>
+    <p class="hero__lede" data-reveal>I design mobile and web products end to end, then build them in Flutter and Next.js.</p>
     <div class="hero__cta" data-reveal>
       <a class="btn btn--solid" href="#basecamp" data-cursor>Take the long way up <span aria-hidden="true">→</span></a>
       <a class="btn" href="#camp1" data-cursor>Skip to the camps</a>
       <a class="hero__cv" href="assets/Aadarsh_Soni_Resume.pdf" download data-cursor>or grab the résumé ↓</a>
     </div>
     <ul class="hero__stats" data-reveal>
-      <li><b data-count="8">8</b><span>products designed end to end</span></li>
-      <li><b data-count="3">3</b><span>apps live on app stores</span></li>
-      <li><b data-count="2" data-suffix="×">2×</b><span>Smart India Hackathon national finalist</span></li>
-      <li><b data-count="8.92" data-dec="2">8.92</b><span>CGPA · B.Tech Computer Science</span></li>
+      <li><b data-count="8">8</b><span>products designed</span></li>
+      <li><b data-count="3">3</b><span>apps live</span></li>
+      <li><b data-count="2" data-suffix="×">2×</b><span>SIH national finalist</span></li>
+      <li><b data-count="8.92" data-dec="2">8.92</b><span>CGPA, B.Tech CS</span></li>
     </ul>
-    <a href="#basecamp" class="cue" data-cursor aria-label="Scroll down to start the climb">
-      <svg class="cue__ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="cueP" d="M60 60 m-47 0 a47 47 0 1 1 94 0 a47 47 0 1 1 -94 0"/></defs><text><textPath href="#cueP">SCROLL TO CLIMB · KEEP GOING · SCROLL TO CLIMB · KEEP GOING · </textPath></text></svg>
-      <span class="cue__mid" aria-hidden="true"><i class="cue__boot cue__boot--l"></i><i class="cue__boot cue__boot--r"></i></span>
-      <span class="cue__txt"><b>Scroll to climb</b><small>Every scroll pulls him further up the rope. Tap him to say hi.</small></span>
-    </a>
+    <p class="hero__scroll" data-reveal aria-hidden="true">Scroll to climb <span>↓</span></p>
   </section>
 
   <!-- 1 BASE CAMP -->
