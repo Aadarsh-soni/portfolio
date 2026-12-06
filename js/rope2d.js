@@ -11,6 +11,8 @@
   let cv, c, mobile = false, W = 1, Hh = 1, dpr = 1, FH = 260, U = 130, RX = 0, GY = 0, HANG = 0, TOP = 0, rows = [], tufts = [];
   let stars = [], drops = [], gusts = [], nkLast = -1, mx = -1, my = -1, lookX = 0, lookY = 0;
   let pT = 0, pC = 0, waveT = 0, it = -1, arrived = false, onTop = false, last = 0, tSec = 0, wk = { walk: 0, wave: 0 }, stride = 0;
+  /* slip: 0 on the rope, 1 falling, 2 caught and hanging, 3 climbing back. fy is how far below his place he is, in px */
+  let fs = 0, fy = 0, fv = 0, ft = 0, cool = 2, flK = 0, scK = 0, lastSY = 0, sv = 0, canSlip = false;
 
   function layout() {
     FH = mobile ? clamp(Hh * .46, 110, 190) : clamp(Hh * .31, 190, 300); U = FH / 2;
@@ -49,9 +51,11 @@
     c.lineWidth = lw * .9; const hs = P.face < -.3 ? 1 : -1; c.beginPath();
     [[-.1, .55, 1.0], [.08, .7, 1.12], [.24, .78, 1.0], [.38, .7, .82]].forEach(([a0, len, up]) => { const bx = cx - hs * r * .1 + hs * a0 * r, by = cy - r * .96 + Math.abs(a0) * r * .1; c.moveTo(bx, by); c.quadraticCurveTo(bx + hs * len * r * .5, by - r * .3 * up, bx + hs * len * r, by - r * .12 * up); }); c.stroke();
     /* eyes: two small upright ovals; they close for a blink */
-    const blink = (tSec % 3.6) < .13; c.fillStyle = INK;
-    [-.2, .2].forEach(k => { c.beginPath(); c.ellipse(cx + fx + k * r, cy - r * .1 + fy, r * .07, blink ? r * .015 : r * .13, 0, 0, 6.2832); c.fill(); });
-    c.beginPath(); c.moveTo(cx + fx * .7 - r * .42, cy + r * .3 + fy * .5); c.quadraticCurveTo(cx + fx * .7 - r * .05, cy + r * .72 + fy * .5, cx + fx * .7 + r * .46, cy + r * .28 + fy * .5); c.stroke();
+    const sc = P.scare || 0, blink = sc < .3 && (tSec % 3.6) < .13; c.fillStyle = INK;
+    [-.2, .2].forEach(k => { c.beginPath(); c.ellipse(cx + fx + k * r * (1 + sc * .25), cy - r * (.1 + sc * .08) + fy, r * (.07 + sc * .04), blink ? r * .015 : r * (.13 + sc * .06), 0, 0, 6.2832); c.fill(); });
+    /* a smile, or a round 'o' while he is falling */
+    if (sc > .5) { c.beginPath(); c.ellipse(cx + fx * .7, cy + r * .46 + fy * .5, r * .17, r * .23, 0, 0, 6.2832); c.stroke(); c.beginPath(); c.moveTo(cx + r * 1.2, cy - r * .9); c.lineTo(cx + r * 1.5, cy - r * 1.25); c.moveTo(cx + r * 1.35, cy - r * .55); c.lineTo(cx + r * 1.75, cy - r * .7); c.moveTo(cx - r * 1.2, cy - r * .9); c.lineTo(cx - r * 1.5, cy - r * 1.25); c.stroke(); }
+    else { c.beginPath(); c.moveTo(cx + fx * .7 - r * .42, cy + r * .3 + fy * .5); c.quadraticCurveTo(cx + fx * .7 - r * .05, cy + r * .72 + fy * .5, cx + fx * .7 + r * .46, cy + r * .28 + fy * .5); c.stroke(); }
     c.fillStyle = PAPER; c.lineWidth = lw;
     return cy - r * 1.3;
   }
@@ -65,12 +69,18 @@
   W3.setProgress = function (p) { pT = clamp(p, 0, 1); };
   W3.wave = function () { waveT = 1.8; };
   W3.snapIntro = function () { if (it < 0) it = 0; };
-  W3.snap = function () { it = T_END + 5; pC = pT; arrived = true; };
+  W3.snap = function () { it = T_END + 5; pC = pT; arrived = true; fs = 0; fy = 0; sv = 0; cool = 2; };
+  /* a hard scroll shakes him off the rope; he drops, the rope catches him, and he climbs back */
+  W3.slip = function () { if (fs || !canSlip) return false; fs = 1; fv = 0; ft = 0; if (W3.onSlip) W3.onSlip(); return true; };
   W3.stats = () => ({ it, pC, RX, GY, TOP });
 
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; tSec += dt;
     pC += (pT - pC) * Math.min(1, dt * 9);
+    { const y = window.scrollY, v = Math.abs(y - lastSY) / dt; lastSY = y; sv = lerp(sv, v, Math.min(1, dt * 8)); if (cool > 0) cool -= dt; else if (!fs && sv > innerHeight * 3.4) W3.slip();
+      const FD = Math.min(Hh - HANG - FH * .05, FH * .95);
+      if (fs === 1) { fv += FH * 9 * dt; fy += fv * dt; if (fy >= FD) { fy = FD; fs = 2; ft = 0; } } else if (fs === 2) { ft += dt; if (ft > 1) fs = 3; } else if (fs === 3) { fy -= FH * .32 * dt; if (fy <= 0) { fy = 0; fs = 0; cool = 5; } }
+      flK = lerp(flK, fs === 1 ? 1 : 0, Math.min(1, dt * 14)); scK = lerp(scK, fs === 1 || (fs === 2 && ft < .55) ? 1 : 0, Math.min(1, dt * 12)); }
     if (it >= 0) it += dt; if (it >= 0 && it < T_END && pT > .004) it = T_END;
     const grab = sm(0, P0 * .45, pC), u = sm(P0 * .45, P0 * 1.7, pC), feet = lerp(GY, HANG, u), h = (GY - HANG) / U * u + CL * pC, Y = w => feet + (h - w) * U;
     const sx = mobile ? 0 : U * 1.9 * sm(.94, .985, pC), RXe = RX + sx, lw = Math.max(2, FH * .0115);
@@ -132,8 +142,10 @@
       wk.walk = lerp(wk.walk, walking ? 1 : 0, Math.min(1, dt * 8)); wk.wave = lerp(wk.wave, wv, Math.min(1, dt * 8));
       const xStart = W + FH * .45, eo = 1 - Math.pow(1 - wt, 2);
       let x = lerp(xStart, RXe + FH * .5, eo); if (walking) stride += dt * 7.5;
-      const hipY = feet - FH * .445; x = lerp(x, ropeX(hipY) + FH * .25, grab); x = lerp(x, RXe - FH * .62, m2);
-      const s = Math.sin(h * 2.3), ws = Math.sin(stride), wc = Math.cos(stride), W1 = wk.walk, mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2] || 0, b[2] || 0, t)];
+      canSlip = cw > .9 && pC > .05 && pC < .93 && it >= T_END;
+      const jig = fs === 2 ? FH * .06 * Math.exp(-5 * ft) * Math.sin(17 * ft) : 0, hA = h - fy / U;
+      const hipY = feet - FH * .445 + fy + jig; x = lerp(x, ropeX(hipY) + FH * .25, grab); x = lerp(x, RXe - FH * .62, m2);
+      const s = Math.sin(hA * 2.3), ws = Math.sin(stride), wc = Math.cos(stride), W1 = wk.walk, mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2] || 0, b[2] || 0, t)];
       /* standing, facing us */
       let hL = [-.135, .0], hR = [.135, .0], fL = [-.06, -.445, -1], fR = [.06, -.445, 1], kL = -.12, kR = .12, eL = .9, eR = -.9, face = 0, lean = 0;
       /* walking to the left */
@@ -145,10 +157,12 @@
       const rxl = (ropeX(hipY - FH * .3) - x) / FH;
       hL = mix(hL, [rxl + .005, .44 + .08 * s], cw); hR = mix(hR, [rxl + .005, .44 - .08 * s], cw); fL = mix(fL, [rxl + .02, -.36 - .055 * s, 0], cw); fR = mix(fR, [rxl + .02, -.36 + .055 * s, 0], cw);
       kL = lerp(kL, 1, cw); kR = lerp(kR, 1, cw); eL = lerp(eL, -1, cw); eR = lerp(eR, -1, cw); face = lerp(face, -1, cw); lean = lerp(lean, -.05, cw);
+      /* falling: arms and legs in the air, facing us */
+      if (flK > .01) { const q = tSec; hL = mix(hL, [-.24 + .05 * Math.sin(q * 23), .5 + .04 * Math.cos(q * 19)], flK); hR = mix(hR, [.21 + .05 * Math.cos(q * 21), .52 + .04 * Math.sin(q * 17)], flK); fL = mix(fL, [-.11 + .05 * Math.sin(q * 15), -.4, -1], flK); fR = mix(fR, [.13 + .05 * Math.cos(q * 13), -.38, 1], flK); kL = lerp(kL, -1, flK); kR = lerp(kR, 1, flK); eL = lerp(eL, 1, flK); eR = lerp(eR, -1, flK); face = lerp(face, -.15, flK); lean = lerp(lean, 0, flK); }
       /* on the top: both arms up */
       const vb = .012 * Math.sin(tSec * 6) * m2; hL = mix(hL, [-.27, .44 + vb], m2); hR = mix(hR, [.27, .44 + vb], m2); eL = lerp(eL, 1, m2); eR = lerp(eR, -1, m2);
-      const bob = cw * FH * .012 * Math.sin(h * 4.6) + (1 - cw) * (1 - W1) * FH * .004 * Math.sin(tSec * 2.2) - W1 * FH * .012 * Math.abs(wc);
-      const top = figure(x, hipY + bob, { hL, hR, fL, fR, kL, kR, eL, eR, face, lean, wind: wind + rain * .4 });
+      const bob = cw * FH * .012 * Math.sin(hA * 4.6) + (1 - cw) * (1 - W1) * FH * .004 * Math.sin(tSec * 2.2) - W1 * FH * .012 * Math.abs(wc);
+      const top = figure(x, hipY + bob, { hL, hR, fL, fR, kL, kR, eL, eR, face, lean, scare: scK, wind: wind + rain * .4 });
       W3.head.x = x; W3.head.y = top - FH * .06; W3.head.on = wt >= .98;
     } else W3.head.on = false;
   }

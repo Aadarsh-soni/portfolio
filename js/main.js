@@ -124,8 +124,28 @@
   $('#cloudsea').innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="left:${i * 9 - 6}%;width:${24 + rnd() * 16}vw;height:${16 + rnd() * 12}vh;animation-delay:-${rnd() * 14}s"></i>`).join('');
 
   $('#wisps').innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="top:${(4 + i * 5.9 + rnd() * 3).toFixed(1)}%;left:${(rnd() * 80 - 20).toFixed(0)}%;width:${(50 + rnd() * 50).toFixed(0)}vw;height:${(10 + rnd() * 12).toFixed(0)}vh;opacity:${(.35 + rnd() * .35).toFixed(2)}"></i>`).join('');
-  const FLAGC = ['#2b6cb0', '#fffdf8', '#e8622c', '#3f8f5b', '#f2b84b'];
-  $('#flags').innerHTML = `<svg viewBox="0 0 1000 150" preserveAspectRatio="none"><path d="M0 8 Q500 150 1000 8" fill="none" stroke="#1c2822" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` + Array.from({ length: 19 }, (_, i) => { const t = (i + 1) / 20, y = 4 * t * (1 - t) * 71 / 150 * 100 + 5; return `<i style="left:${(t * 100).toFixed(1)}%;top:${y.toFixed(1)}%;background:${FLAGC[i % 5]};animation-delay:-${(i * .17).toFixed(2)}s"></i>`; }).join('');
+  /* prayer flags: one sagging line of cloth flags on a canvas. Each flag is a small mesh that ripples in the wind, and scrolling blows them harder */
+  { const host = $('#flags'), fc = document.createElement('canvas'), x = fc.getContext('2d'); host.innerHTML = ''; host.appendChild(fc);
+    const COL = [['#2a5ea8', '#0f2a55'], ['#fbfaf4', '#2f7d4f'], ['#cf3d2c', '#5e120b'], ['#2f7d4f', '#0f3a21'], ['#f0b33a', '#7d5206']], L = (a, b, t) => a + (b - a) * t;
+    let fw = 0, fh = 0, vis = false, gust = 0, ly = scrollY, lt = 0, N = 9;
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); fw = host.clientWidth; fh = host.clientHeight; fc.width = Math.round(fw * d); fc.height = Math.round(fh * d); x.setTransform(d, 0, 0, d, 0, 0); N = Math.max(7, Math.round(fw / 92)); };
+    const draw = now => { if (!vis) return; requestAnimationFrame(draw);
+      const t = now / 1000, dt = Math.min(.05, t - lt || .016); lt = t; const v = Math.abs(scrollY - ly) / dt; ly = scrollY; gust = L(gust, REDUCED ? 0 : Math.min(1, v / 2600), .06);
+      const tt = REDUCED ? 0 : t, sag = fh * .3, str = s => [s * fw, 12 + sag * 4 * s * (1 - s) + Math.sin(tt * .9 + s * 5) * 2.5 * (1 + gust * 2)];
+      x.clearRect(0, 0, fw, fh); x.lineJoin = x.lineCap = 'round';
+      x.strokeStyle = '#16171a'; x.lineWidth = 1.6; x.beginPath(); for (let k = 0; k <= 40; k++) { const p = str(k / 40); k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); } x.stroke();
+      const wd = Math.max(28, Math.min(52, fw / (N + 1) * .6)), hg = wd * 1.28, A = wd * (.09 + .22 * gust), om = 3 + 4 * gust, lean = wd * (.1 + .55 * gust), R = 7;
+      for (let i = 0; i < N; i++) { const sc = (i + 1) / (N + 1), TL = str(sc - wd / 2 / fw), TR = str(sc + wd / 2 / fw), col = COL[i % 5];
+        const P = (a, w) => { const ph = tt * om - w * 2.4 - a * 1.3 + i * 1.7, ox = w * (lean + A * Math.sin(ph)); return [L(TL[0], TR[0], a) + ox, L(TL[1], TR[1], a) + w * hg * (1 - .08 * gust) + w * A * .3 * Math.cos(ph)]; };
+        const edge = (a0, a1, w0, w1) => { x.beginPath(); for (let k = 0; k <= R; k++) { const p = P(a0, L(w0, w1, k / R)); k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); } for (let k = R; k >= 0; k--) { const p = P(a1, L(w0, w1, k / R)); x.lineTo(p[0], p[1]); } x.closePath(); };
+        edge(0, 1, 0, 1); x.fillStyle = col[0]; x.fill(); x.strokeStyle = 'rgba(22,23,26,.6)'; x.lineWidth = 1; x.stroke();
+        edge(.52, .8, 0, 1); x.fillStyle = `rgba(0,0,0,${(.06 + .05 * Math.sin(tt * om + i)).toFixed(3)})`; x.fill();
+        /* the block print: a frame, a few lines of script and a seal */
+        x.strokeStyle = col[1]; x.globalAlpha = .75; x.lineWidth = 1; edge(.14, .86, .1, .9); x.stroke();
+        x.beginPath(); [.24, .34, .76, .84].forEach(w => { for (let k = 0; k <= 6; k++) { const p = P(.26 + k * .08, w + (k % 2 ? .018 : -.018)); k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); } }); x.stroke();
+        const m = P(.5, .55); x.beginPath(); x.arc(m[0], m[1], wd * .13, 0, 6.2832); x.moveTo(m[0] - wd * .2, m[1]); x.lineTo(m[0] + wd * .2, m[1]); x.moveTo(m[0], m[1] - wd * .2); x.lineTo(m[0], m[1] + wd * .2); x.stroke(); x.globalAlpha = 1; } };
+    if ('IntersectionObserver' in window) new IntersectionObserver(e => { const on = e[0].isIntersecting; if (on && !vis) { vis = true; size(); requestAnimationFrame(draw); } else vis = on; }, { rootMargin: '200px' }).observe(host); else { vis = true; requestAnimationFrame(draw); }
+    addEventListener('resize', size); size(); }
 
   /* ---- scene colour tweening ---- */
   const COLS = ['skyTop', 'skyBot', 'far', 'mid', 'near', 'ground', 'sunCol', 'jacket', 'lit'];
@@ -330,6 +350,7 @@
   const altNum = $('#altNum'), altWhere = $('#altWhere'), altSub = $('#altSub'), bubble = $('#bubble');
   let walkT = 0, curStop = -1, bubbleT = 0;
   const say = (txt, ms = 2800) => { bubble.textContent = txt; bubble.classList.remove('is-off'); clearTimeout(bubbleT); bubbleT = setTimeout(() => bubble.classList.add('is-off'), ms); };
+  if (USE3D) { const OOPS = ['Arre! Dheere bhai 😅', 'Whoa. Slow down!', 'Itni jaldi kya hai?', 'Rope pakadne do yaar']; let oi = 0; W3D.onSlip = () => say(OOPS[oi++ % OOPS.length], 2600); }
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate(self) {
     const p = self.progress;
     root.style.setProperty('--p', p.toFixed(4));
