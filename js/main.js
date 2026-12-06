@@ -69,7 +69,9 @@
 
   $('#storms').innerHTML = STORMS.map(s => `<article class="storm" data-reveal><span class="storm__n">STORM ${s.n}</span><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p><p class="storm__l"><b>What I kept</b>${esc(s.learned)}</p></article>`).join('');
 
-  $('#tiles').innerHTML = TRAILS.map((t, i) => `<li data-reveal><button class="quest" data-trail="${i}" data-cursor ${t.soon ? 'aria-disabled="true"' : ''}><span class="quest__ic" aria-hidden="true">${t.icon}</span><span>${esc(t.title)}, ${esc(t.note)}</span>${t.soon ? '<span class="quest__soon">soon</span>' : ''}</button></li>`).join('');
+  /* side trails: each one is a small stack of its own photos, so it is obvious that an album opens */
+  $('#tiles').innerHTML = TRAILS.map((t, i) => { const n = t.photos.length, pics = t.photos.slice(0, 3).reverse().map(p => `<img src="${p[0]}" alt="" loading="lazy" decoding="async">`).join('');
+    return `<li data-reveal><button class="quest tcard" data-trail="${i}" data-cursor ${t.soon ? 'aria-disabled="true"' : `aria-label="${esc(t.title)}: open ${n} photo${n > 1 ? 's' : ''}"`}><span class="tcard__pics${t.soon ? ' is-empty' : ''}" aria-hidden="true">${t.soon ? '<i>' + t.icon + '</i>' : pics}</span><span class="tcard__t"><span aria-hidden="true">${t.icon}</span> ${esc(t.title)}</span><span class="tcard__n">${esc(t.note)}</span><span class="tcard__go">${t.soon ? 'opens soon' : `${n} photo${n > 1 ? 's' : ''} <b aria-hidden="true">→</b>`}</span></button></li>`; }).join('');
 
   $('#badges').innerHTML = BADGES.map(b => `<article class="badge ${b.big === 'Winner' ? 'badge--win' : ''}" data-reveal><span class="badge__stamp">${b.big}</span><h3>${esc(b.title)}</h3><p>${esc(b.by)}</p><time>${esc(b.when)}</time></article>`).join('');
 
