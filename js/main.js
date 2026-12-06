@@ -13,8 +13,8 @@
   document.body.classList.toggle('is-3d', USE3D);
   if (USE3D) W3D.resize();
   /* v5: one calm palette for the whole page, so every scene resolves to the same colours */
-  if (USE3D) Object.keys(SCENES).forEach(k => { SCENES[k] = Object.assign({}, SCENES[k], { skyTop: '#F2F5EE', skyBot: '#F2F5EE', fx: 'none', jacket: '#F05A1A', lean: 0 }); });
-  { const cl = $('#v5clouds'), shape = '<svg viewBox="0 0 200 80"><path d="M28 70 a22 22 0 0 1 4-43 a30 30 0 0 1 56-10 a26 26 0 0 1 46 8 a24 24 0 0 1 34 22 a20 20 0 0 1-8 23 Z" fill="#fff"/><path d="M28 70 h132 a20 20 0 0 0 12-10 H20 a22 22 0 0 0 8 10 Z" fill="#E4EDF0"/></svg>';
+  if (USE3D) Object.keys(SCENES).forEach(k => { SCENES[k] = Object.assign({}, SCENES[k], { skyTop: '#FAFAF7', skyBot: '#FAFAF7', fx: 'none', jacket: '#16171a', lean: 0 }); });
+  { const cl = $('#v5clouds'), shape = '<svg viewBox="0 0 200 80"><path d="M28 70 a22 22 0 0 1 4-43 a30 30 0 0 1 56-10 a26 26 0 0 1 46 8 a24 24 0 0 1 34 22 a20 20 0 0 1-8 23 Z" fill="#fff" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"/><path d="M52 58 h46 M112 58 h30" fill="none" stroke="#16171a" stroke-width="1.6" stroke-linecap="round"/></svg>';
     if (cl) cl.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="top:${(-292 + i * 24 + rnd() * 10).toFixed(0)}vh;left:${(rnd() * 92 - 6).toFixed(0)}%;width:${(120 + rnd() * 190).toFixed(0)}px;opacity:${(.75 + rnd() * .25).toFixed(2)};animation-duration:${(50 + rnd() * 60).toFixed(0)}s;animation-delay:-${(rnd() * 60).toFixed(0)}s">${shape}</i>`).join(''); }
 
   /* ================= RENDER CONTENT ================= */
@@ -46,9 +46,9 @@
         <p class="camp__role" data-reveal>${esc(c.role)}</p>
         <p class="camp__meta" data-reveal><span>${esc(c.when)}</span><span>${esc(c.where)}</span></p>
         <p class="camp__line" data-reveal>${esc(c.line)}</p>
-        <ul class="pts" data-reveal>${c.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
         <div class="statrow" data-reveal>${c.stats.map(s => `<div class="stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>
-        <button class="btn btn--solid" data-study="${c.study}" data-cursor data-reveal>Read the route <span aria-hidden="true">→</span></button>
+        <details class="more" data-reveal><summary data-cursor>What I did <i aria-hidden="true">+</i></summary><ul class="pts">${c.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></details>
+        <button class="btn btn--solid" data-study="${c.study}" data-cursor data-reveal>Open the case study <span aria-hidden="true">→</span></button>
       </div>
       <div class="camp__media">${mediaHTML(c)}</div>
     </section>`).join('');
@@ -325,6 +325,7 @@
     climber.classList.toggle('is-flip', r.x > RW * .5);
   }
 
+  document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.more')) ScrollTrigger.refresh(); }, true);
   /* ================= PROGRESS / HUD ================= */
   const altNum = $('#altNum'), altWhere = $('#altWhere'), altSub = $('#altSub'), bubble = $('#bubble');
   let walkT = 0, curStop = -1, bubbleT = 0;
