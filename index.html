@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aadarsh Soni · Product Designer · The Climb</title>
 <meta name="description" content="Aadarsh Soni is a product designer who also ships in Flutter. Scroll to climb from school in Raigarh to the summit.">
-<meta name="theme-color" content="#bfe3f2">
+<meta name="theme-color" content="#F2F5EE">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="is-loading">
 
 <!-- LOADER -->
 <div class="loader" id="loader">
+  <div class="loader__rope" aria-hidden="true"><i></i><svg viewBox="0 0 44 64"><rect x="9" y="6" width="26" height="50" rx="13" fill="none" stroke="#F05A1A" stroke-width="5"/><path d="M35 22 V40" stroke="#16171a" stroke-width="5" stroke-linecap="round"/></svg></div>
   <div class="loader__inner">
-    <svg class="loader__peak" viewBox="0 0 120 80"><path d="M4 76 L44 14 L62 40 L76 24 L116 76 Z" pathLength="1"/></svg>
-    <p class="loader__txt" id="loaderTxt"><span class="deva">चलो</span> · packing the bag <span id="loaderNum">0</span>%</p>
+    <p class="loader__big" aria-hidden="true"><span id="loaderNum">0</span><small>%</small></p>
+    <p class="loader__txt" id="loaderTxt">Tying the rope</p>
     <div class="gate" id="gate" hidden>
       <button class="btn btn--solid gate__go" id="enterSound">Enter with sound</button>
       <button class="gate__quiet" id="enterQuiet">enter quietly →</button>
@@ -28,6 +29,10 @@
 
 <!-- BACKDROP (2D fallback): sky, sun, ridges, weather -->
 <div class="world" aria-hidden="true">
+  <div class="v5 v5-bg"></div>
+  <svg class="v5 v5-mt v5-mt--far" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice"><path d="M0 420 V250 L120 170 L210 230 L360 90 L470 190 L560 140 L700 260 L840 120 L930 200 L1060 60 L1190 210 L1290 150 L1420 240 L1520 180 L1600 230 V420 Z" fill="#DDE8E9"/><path d="M360 90 L400 126 L372 132 L352 118 L330 124 Z M1060 60 L1104 110 L1072 116 L1050 100 L1026 106 Z M840 120 L872 148 L846 152 L828 142 L812 146 Z" fill="#fff"/></svg>
+  <svg class="v5 v5-mt v5-mt--near" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300 V210 L140 130 L260 200 L420 110 L560 220 L700 150 L860 230 L1010 120 L1160 215 L1300 140 L1440 220 L1600 160 V300 Z" fill="#D3E0D6"/></svg>
+  <div class="v5 v5-clouds" id="v5clouds"></div>
   <div class="sky"></div>
   <canvas class="stars" id="stars"></canvas>
   <div class="sun"><i></i></div>
@@ -123,7 +128,7 @@
     <a href="#basecamp" class="cue" data-cursor aria-label="Scroll down to start the climb">
       <svg class="cue__ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="cueP" d="M60 60 m-47 0 a47 47 0 1 1 94 0 a47 47 0 1 1 -94 0"/></defs><text><textPath href="#cueP">SCROLL TO CLIMB · KEEP GOING · SCROLL TO CLIMB · KEEP GOING · </textPath></text></svg>
       <span class="cue__mid" aria-hidden="true"><i class="cue__boot cue__boot--l"></i><i class="cue__boot cue__boot--r"></i></span>
-      <span class="cue__txt"><b>Scroll to climb</b><small>Stop to read and he rests at the nearest camp. Tap him to say hi.</small></span>
+      <span class="cue__txt"><b>Scroll to climb</b><small>Every scroll pulls him further up the rope. Tap him to say hi.</small></span>
     </a>
   </section>
 
@@ -312,7 +317,7 @@
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="assets/models/climber-glb.js"></script>
 <script src="js/data.js"></script>
-<script src="js/world3d.js"></script>
+<script src="js/rope3d.js"></script>
 <script src="js/main.js"></script>
 <script src="js/game.js"></script>
 </body>

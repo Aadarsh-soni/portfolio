@@ -12,6 +12,10 @@
   const W3D = window.World3D, USE3D = !REDUCED && !/[?&]2d\b/.test(location.search) && !!W3D && W3D.init($('#gl'), { mobile: !DESKTOP() });
   document.body.classList.toggle('is-3d', USE3D);
   if (USE3D) W3D.resize();
+  /* v5: one calm palette for the whole page, so every scene resolves to the same colours */
+  if (USE3D) Object.keys(SCENES).forEach(k => { SCENES[k] = Object.assign({}, SCENES[k], { skyTop: '#F2F5EE', skyBot: '#F2F5EE', fx: 'none', jacket: '#F05A1A', lean: 0 }); });
+  { const cl = $('#v5clouds'), shape = '<svg viewBox="0 0 200 80"><path d="M28 70 a22 22 0 0 1 4-43 a30 30 0 0 1 56-10 a26 26 0 0 1 46 8 a24 24 0 0 1 34 22 a20 20 0 0 1-8 23 Z" fill="#fff"/><path d="M28 70 h132 a20 20 0 0 0 12-10 H20 a22 22 0 0 0 8 10 Z" fill="#E4EDF0"/></svg>';
+    if (cl) cl.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="top:${(-292 + i * 24 + rnd() * 10).toFixed(0)}vh;left:${(rnd() * 92 - 6).toFixed(0)}%;width:${(120 + rnd() * 190).toFixed(0)}px;opacity:${(.75 + rnd() * .25).toFixed(2)};animation-duration:${(50 + rnd() * 60).toFixed(0)}s;animation-delay:-${(rnd() * 60).toFixed(0)}s">${shape}</i>`).join(''); }
 
   /* ================= RENDER CONTENT ================= */
   const kioskSVG = `<svg viewBox="0 0 300 420" role="img" aria-label="Illustration of a health-screening kiosk">
@@ -354,7 +358,7 @@
   });
 
   let wasSit = false; const SIT = ['Thoda baith ke padh lo ☕', 'Aaram se padho, main yahin hoon.', 'Chai garam hai. Padhte raho.', 'Pair seedhe kar loon zara.'];
-  if (USE3D) gsap.ticker.add(() => { const h = W3D.head; if (W3D.sitting !== wasSit) { wasSit = W3D.sitting; if (wasSit) say(SIT[Math.floor(Math.random() * SIT.length)], 3600); } if (!h.on) return; climber.style.transform = `translate3d(${h.x.toFixed(1)}px,${h.y.toFixed(1)}px,0) translate(-50%,-8%)`; climber.classList.toggle('is-flip', h.x > innerWidth * (DESKTOP() ? .6 : .38)); });
+  if (USE3D) gsap.ticker.add(() => { const h = W3D.head; if (W3D.sitting !== wasSit) { wasSit = W3D.sitting; if (wasSit) say(SIT[Math.floor(Math.random() * SIT.length)], 3600); } climber.style.visibility = h.on ? 'visible' : 'hidden'; if (!h.on) return; climber.style.transform = `translate3d(${h.x.toFixed(1)}px,${h.y.toFixed(1)}px,0) translate(-50%,-8%)`; climber.classList.toggle('is-flip', h.x > innerWidth * (DESKTOP() ? .6 : .38)); });
 
   /* ================= REVEALS & MOTION ================= */
   $$('.split').forEach(el => { el.innerHTML = [...el.textContent].map(c => c === ' ' ? ' ' : `<span class="ch">${c}</span>`).join(''); });
@@ -474,7 +478,7 @@
     gsap.from('.ridge--mid', { yPercent: 80, duration: 1.8, ease: 'expo.out', delay: .3, clearProps: 'transform' });
     gsap.from('.ridge--near,.trees', { yPercent: 100, duration: 1.8, ease: 'expo.out', delay: .4, clearProps: 'transform' });
     if (!USE3D) gsap.from('.wall', { xPercent: -100, duration: 1.6, ease: 'expo.out', delay: .5, clearProps: 'transform' });
-    if (USE3D) gsap.delayedCall(2.6, () => say('Scroll karo, main chadhta hoon ↓', 5000)); else gsap.from('.climber__svg', { opacity: 0, scale: .2, duration: .8, ease: 'back.out(2)', delay: 1.5, clearProps: 'opacity,scale,transform', onComplete: () => say('Scroll and I climb ↓', 5000) });
+    if (USE3D) gsap.delayedCall(4.3, () => say('Hi! Scroll karo, main upar chadhta hoon ↑', 5200)); else gsap.from('.climber__svg', { opacity: 0, scale: .2, duration: .8, ease: 'back.out(2)', delay: 1.5, clearProps: 'opacity,scale,transform', onComplete: () => say('Scroll and I climb ↓', 5000) });
     gsap.from('.hud-top > *, .rail, .alt', { opacity: 0, y: -16, stagger: .08, duration: .8, delay: 1 });
     $$('[data-count]').forEach(el => { const end = +el.dataset.count, dec = +(el.dataset.dec || 0), suf = el.dataset.suffix || '', o = { v: 0 }; gsap.to(o, { v: end, duration: 1.6, delay: 1.1, ease: 'power2.out', onUpdate: () => el.textContent = o.v.toFixed(dec) + suf }); });
     if (curStop < 0) setStop(0);
