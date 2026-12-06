@@ -9,7 +9,7 @@
   const INK = '#16171a', PAPER = '#ffffff', ROCK = '#F1F2EE';
   const CL = 70, P0 = .02, PM = .972, T_DROP = .25, T_WALK = 1.5, WALK = 2.3, T_END = T_WALK + WALK;
   let cv, c, mobile = false, W = 1, Hh = 1, dpr = 1, FH = 260, U = 130, RX = 0, GY = 0, HANG = 0, TOP = 0, rows = [], tufts = [];
-  let stars = [], drops = [], gusts = [], nkLast = -1;
+  let stars = [], drops = [], gusts = [], nkLast = -1, mx = -1, my = -1, lookX = 0, lookY = 0;
   let pT = 0, pC = 0, waveT = 0, it = -1, arrived = false, onTop = false, last = 0, tSec = 0, wk = { walk: 0, wave: 0 }, stride = 0;
 
   function layout() {
@@ -44,21 +44,21 @@
     leg(P.fL, P.kL); leg(P.fR, P.kR);
     c.beginPath(); c.moveTo(X(0), Y(0)); c.quadraticCurveTo(X(P.lean * .08), Y(.16), X(sh[0]), Y(sh[1] + .02)); c.stroke();
     arm(P.hL, P.eL); arm(P.hR, P.eR);
-    const cx = X(hd[0]), cy = Y(hd[1]), r = H * .105, fx = P.face * r * .42; blob(cx, cy, r, r, 0);
+    const cx = X(hd[0]), cy = Y(hd[1]), r = H * .105; if (mx >= 0) { const dx = mx - cx, dy = my - cy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 220); lookX = lerp(lookX, dx / d * k, .12); lookY = lerp(lookY, dy / d * k, .12); } const fx = P.face * r * .42 + lookX * r * .2 * fr, fy = lookY * r * .14 * fr; blob(cx, cy, r, r, 0);
     /* a tuft of hair swept back from where he is looking */
     c.lineWidth = lw * .9; const hs = P.face < -.3 ? 1 : -1; c.beginPath();
     [[-.1, .55, 1.0], [.08, .7, 1.12], [.24, .78, 1.0], [.38, .7, .82]].forEach(([a0, len, up]) => { const bx = cx - hs * r * .1 + hs * a0 * r, by = cy - r * .96 + Math.abs(a0) * r * .1; c.moveTo(bx, by); c.quadraticCurveTo(bx + hs * len * r * .5, by - r * .3 * up, bx + hs * len * r, by - r * .12 * up); }); c.stroke();
     /* eyes: two small upright ovals; they close for a blink */
     const blink = (tSec % 3.6) < .13; c.fillStyle = INK;
-    [-.2, .2].forEach(k => { c.beginPath(); c.ellipse(cx + fx + k * r, cy - r * .1, r * .07, blink ? r * .015 : r * .13, 0, 0, 6.2832); c.fill(); });
-    c.beginPath(); c.moveTo(cx + fx - r * .42, cy + r * .3); c.quadraticCurveTo(cx + fx - r * .05, cy + r * .72, cx + fx + r * .46, cy + r * .28); c.stroke();
+    [-.2, .2].forEach(k => { c.beginPath(); c.ellipse(cx + fx + k * r, cy - r * .1 + fy, r * .07, blink ? r * .015 : r * .13, 0, 0, 6.2832); c.fill(); });
+    c.beginPath(); c.moveTo(cx + fx * .7 - r * .42, cy + r * .3 + fy * .5); c.quadraticCurveTo(cx + fx * .7 - r * .05, cy + r * .72 + fy * .5, cx + fx * .7 + r * .46, cy + r * .28 + fy * .5); c.stroke();
     c.fillStyle = PAPER; c.lineWidth = lw;
     return cy - r * 1.3;
   }
 
   W3.init = function (canvas, opts = {}) {
     cv = canvas; c = cv.getContext('2d'); if (!c) return false; mobile = !!opts.mobile;
-    W3.resize(); addEventListener('resize', W3.resize); requestAnimationFrame(frame); W3.ok = true; return true;
+    W3.resize(); addEventListener('resize', W3.resize); addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }); requestAnimationFrame(frame); W3.ok = true; return true;
   };
   W3.resize = function () { if (!cv) return; dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth || innerWidth; Hh = cv.clientHeight || innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); layout(); };
   W3.build = W3.remap = W3.setScene = W3.sitNow = W3.look = W3.unhold = function () {};
