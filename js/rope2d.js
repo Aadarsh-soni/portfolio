@@ -117,7 +117,11 @@
       c.lineWidth = lw; c.beginPath(); c.moveTo(-10, ty); c.lineTo(RXe - .14 * U, ty); c.stroke();
       const px = RXe - .3 * U; c.fillStyle = INK; c.fillRect(px - 3, ty - U * .36, 6, U * .36);
       const fx = RXe - 2.3 * U, fy = ty - U * 2.7; c.beginPath(); c.moveTo(fx, ty); c.lineTo(fx, fy); c.stroke();
-      c.beginPath(); c.moveTo(fx, fy + 2); for (let k = 0; k <= 10; k++) c.lineTo(fx + k / 10 * U * .95, fy + 2 + Math.sin(k * .7 - tSec * 5) * U * .05 * (k / 10)); for (let k = 10; k >= 0; k--) c.lineTo(fx + k / 10 * U * .95, fy + U * .58 + Math.sin(k * .7 - tSec * 5 + .6) * U * .05 * (k / 10)); c.closePath(); c.fillStyle = INK; c.fill(); c.stroke();
+      /* the summit flag: an orange swallow-tail pennant that ripples from the pole outwards */
+      { const FL = U * 1.15, FW = U * .62, wv = (k, o) => Math.sin(k * .75 - tSec * 5.2 + o) * U * .06 * (k / 10), wx = k => fx + k / 10 * FL - (1 - Math.cos(k * .75 - tSec * 5.2)) * U * .012 * (k / 10);
+        c.beginPath(); c.moveTo(fx, fy + 3); for (let k = 1; k <= 10; k++) c.lineTo(wx(k), fy + 3 + wv(k, 0)); c.lineTo(wx(7.4), fy + 3 + FW * .5 + wv(7.4, .3)); for (let k = 10; k >= 0; k--) c.lineTo(wx(k), fy + 3 + FW + wv(k, .6)); c.closePath(); c.fillStyle = '#E2592B'; c.fill(); c.lineWidth = lw * .8; c.stroke();
+        c.globalAlpha = .07; c.fillStyle = INK; c.beginPath(); for (let k = 3; k <= 6; k++) c.lineTo(wx(k), fy + 3 + wv(k, 0)); for (let k = 6; k >= 3; k--) c.lineTo(wx(k), fy + 3 + FW + wv(k, .6)); c.closePath(); c.fill(); c.globalAlpha = 1;
+        c.fillStyle = PAPER; c.lineWidth = lw; blob(fx, fy - 2, lw * 1.6, lw * 1.6, 0); }
     }
     /* rope: drops in, swings, settles; the strands are tied to the wall so they pass by as he climbs */
     const dr = it < 0 ? 1 : 1 - back(clamp((it - T_DROP) / 1.05, 0, 1)), st = Math.max(0, it - T_DROP - .7);
