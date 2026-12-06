@@ -712,3 +712,17 @@ body.is-3d{--wall-w:clamp(230px,24vw,400px)}
 .hero .ch:hover{transform:none;translate:0 -.14em;rotate:-5deg}
 .hero__scroll{margin-top:clamp(8px,1.6vh,16px)}
 .hero__stats{margin-top:clamp(10px,2vh,22px)}
+/* wide screens: the hero uses the whole width. Text on the left, pinned notes on the right */
+@media (min-width:1080px){
+  .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);column-gap:clamp(24px,4vw,70px);align-content:center;max-width:1500px}
+  .hero>*{grid-column:1}
+  .hero .hero__title{font-size:clamp(3rem,min(6.6vw,14vh),7.6rem)}
+  .hero__lede{max-width:560px;font-size:1.2rem}
+  .hero__stats{grid-column:2;grid-row:1 / span 6;align-self:center;display:grid;grid-template-columns:1fr 1fr;gap:30px 24px;margin:clamp(60px,12vh,130px) 0 0;max-width:420px;justify-self:center}
+  .hero__stats li{width:auto;padding:16px 18px 18px}
+  .hero__stats b{font-size:2.6rem}
+  .hero__stats span{font-size:1.3rem}
+  .hero__stats li:nth-child(2){translate:0 18px}.hero__stats li:nth-child(3){translate:-10px 0}.hero__stats li:nth-child(4){translate:6px 14px}
+}
+@media (min-width:1080px){.hero__stats{margin-right:clamp(34px,3.4vw,70px)}}
+@media (min-width:1080px){.hero{grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr)}.hero__stats{max-width:460px;width:100%}}
