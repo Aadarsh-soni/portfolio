@@ -18,7 +18,7 @@
     <div class="gate" id="gate" hidden>
       <button class="btn btn--solid gate__go" id="enterSound">Enter with sound</button>
       <button class="gate__quiet" id="enterQuiet">enter quietly →</button>
-      <p class="gate__note">Mountain wind and evergreen Hindi songs on Camp Radio. Better with headphones.</p>
+      <p class="gate__note">Mountain wind and a temple bell at each camp.</p>
     </div>
   </div>
 </div>
@@ -56,18 +56,11 @@
     <a href="#trails" data-cursor>Side trails</a>
     <a href="#summit" data-cursor>Contact</a>
   </nav>
-  <button class="sound sound--radio" id="radioBtn" data-cursor aria-expanded="false" aria-controls="radio" aria-label="Open camp radio: evergreen Hindi songs"><span aria-hidden="true">📻</span><span class="sound__txt">Radio</span></button>
   <button class="sound" id="soundBtn" data-cursor aria-pressed="false" aria-label="Toggle sound: wind on the climb, music at camp">
     <span class="sound__bars"><i></i><i></i><i></i><i></i></span><span class="sound__txt">Sound off</span>
   </button>
 </header>
 
-<aside class="radio" id="radio" hidden aria-label="Camp radio">
-  <header class="radio__top"><b><span aria-hidden="true">📻</span> Camp Radio</b><span>evergreen Hindi travel songs</span><button id="radioX" data-cursor aria-label="Close radio">✕</button></header>
-  <div class="radio__screen" id="radioScreen"><p>Pick a song below</p></div>
-  <ol class="radio__list" id="radioList"></ol>
-  <p class="radio__note">Official label uploads, played through the YouTube player.</p>
-</aside>
 
 <aside class="rail" id="rail" aria-label="Trail map"></aside>
 
@@ -287,7 +280,7 @@
     <button class="btn btn--game" id="gameOpen" data-cursor>▲ Play Summit Dash</button>
     <footer class="foot">
       <p>Designed and built by Aadarsh Soni · 2026 · <a href="#trailhead">Back to the trailhead ↑</a></p>
-      <p class="credits">Songs on Camp Radio are official label uploads, played through the YouTube player. Climber model “Adventurer” by Quaternius (CC0). Built with three.js and GSAP.</p>
+      <p class="credits">Climber model “Adventurer” by Quaternius (CC0). Built with three.js and GSAP.</p>
     </footer>
   </section>
 </main>

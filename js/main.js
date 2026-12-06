@@ -417,8 +417,8 @@
   $$('.kiosk,.stack,.phones').forEach(el => { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Open case study'); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }); });
   window.__pause = on => { if (!lenis) return; on ? lenis.stop() : lenis.start(); };
 
-  /* ================= SOUND: wind and a temple bell (synthesised); the music is Camp Radio ================= */
-  const soundBtn = $('#soundBtn'); let ac = null, windGain = null, windLevel = .35, soundOn = false, campOn = false, ytOn = false;
+  /* ================= SOUND: wind and a temple bell (synthesised) ================= */
+  const soundBtn = $('#soundBtn'); let ac = null, windGain = null, windLevel = .35, soundOn = false, campOn = false;
   function bell(vol = .16) {
     if (!ac || !soundOn) return; const t = ac.currentTime;
     [[1, 1], [2.76, .5], [5.4, .25], [8.9, .12]].forEach(([m, a]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 523.25 * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * a, t + .008); g.gain.exponentialRampToValueAtTime(.0004, t + 3.2 / Math.sqrt(m)); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 3.4); });
@@ -426,7 +426,7 @@
   window.__bell = bell;
   function label() { $('.sound__txt', soundBtn).textContent = soundOn ? 'Sound on' : 'Sound off'; }
   function syncCamp() {
-    if (windGain) windGain.gain.linearRampToValueAtTime(soundOn ? (.09 * windLevel + .03) * (campOn ? .45 : 1) * (ytOn ? .35 : 1) : 0, ac.currentTime + 1.2);
+    if (windGain) windGain.gain.linearRampToValueAtTime(soundOn ? (.09 * windLevel + .03) * (campOn ? .45 : 1) : 0, ac.currentTime + 1.2);
   }
   window.__wind = lvl => { windLevel = lvl; if (ac) syncCamp(); };
   window.__camp = on => { campOn = on; if (ac) syncCamp(); };
@@ -443,22 +443,7 @@
     }
     if (ac) { ac.resume(); syncCamp(); }
     soundBtn.setAttribute('aria-pressed', soundOn); label();
-    if (soundOn) { if (!LOCAL && !ytOn) { radioOpen(true); tune(Math.floor(Math.random() * RADIO.length)); } }
-    else if (ytOn) radioOpen(false);
   });
-  const radioEl = $('#radio'), radioBtn = $('#radioBtn'), screen = $('#radioScreen'), LOCAL = location.protocol === 'file:';
-  $('#radioList').innerHTML = RADIO.map((r, i) => `<li><button data-yt="${i}" data-cursor><b>${esc(r[1])}</b><span>${esc(r[2])}</span></button></li>`).join('');
-  function tune(i) {
-    const r = RADIO[i]; $$('#radioList button').forEach((b, n) => b.classList.toggle('is-on', n === i));
-    if (LOCAL) { screen.innerHTML = `<p>Songs play once the page is served over http. Double-click <b>start.command</b> in the site folder, or host the site.<br><a href="https://www.youtube.com/watch?v=${r[0]}" target="_blank" rel="noopener">“${esc(r[1])}” on YouTube ↗</a></p>`; return; }
-    const rest = RADIO.map(x => x[0]).filter((_, n) => n !== i).sort(() => Math.random() - .5).join(',');
-    screen.innerHTML = `<iframe src="https://www.youtube.com/embed/${r[0]}?autoplay=1&rel=0&playsinline=1&playlist=${rest}" title="${esc(r[1])}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-    ytOn = true; if (ac) syncCamp(); say('Radio: ' + r[1] + ' ♪', 3600);
-  }
-  function radioOpen(on) { radioEl.hidden = !on; radioBtn.setAttribute('aria-expanded', on); if (!on) { screen.innerHTML = '<p>Pick a song below</p>'; $$('#radioList button').forEach(b => b.classList.remove('is-on')); ytOn = false; if (ac) syncCamp(); } }
-  radioBtn.addEventListener('click', () => radioOpen(radioEl.hidden));
-  $('#radioX').addEventListener('click', () => radioOpen(false));
-  $('#radioList').addEventListener('click', e => { const b = e.target.closest('[data-yt]'); if (b) tune(+b.dataset.yt); });
 
   /* ================= HERO STATUS: local time in Gurugram and a guess at what he is doing ================= */
   (function tick() {

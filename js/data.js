@@ -320,20 +320,3 @@ const SCENES = {
   viewpoint: { lit: '#ffe9d2', skyTop: '#8fb4e6', skyBot: '#fde3c0', far: '#b9c3dc', mid: '#d2d3df', near: '#e8e6ea', ground: '#f2eff0', sun: [20, 50], sunCol: '#ffd58a', fog: 0.05, tree: 0, cloud: 0.2, sea: 1, fx: 'motes', jacket: '#2b6cb0', lean: 0 },
   summit:    { skyTop: '#6f7fc4', skyBot: '#ffb37a', far: '#b9a9c9', mid: '#cdb3c4', near: '#ecd3cf', ground: '#f6e4dc', sun: [18, 66], sunCol: '#ff8a4c', lit: '#ffc9a3', fog: 0.05, tree: 0, cloud: 0.3, sea: 1, fx: 'stars', jacket: '#2b6cb0', lean: 0 },
 };
-
-/* Camp radio: official label uploads, played through the YouTube player (never downloaded) */
-const RADIO = [
-  ['QCrjU6FafUk', 'Suhana Safar Aur Yeh Mausam Haseen', 'Madhumati · Mukesh'],
-  ['Yd62azPw4hI', 'Musafir Hoon Yaaron', 'Parichay · Kishore Kumar'],
-  ['zVIkOrnsbG0', 'Zindagi Ek Safar Hai Suhana', 'Andaz · Kishore Kumar'],
-  ['RHYdkkBbEVQ', 'Aaj Phir Jeene Ki Tamanna Hai', 'Guide · Lata Mangeshkar'],
-  ['DQmHVxyKmAw', 'Chala Jata Hoon', 'Mere Jeevan Saathi · Kishore Kumar'],
-  ['2RL0XVbs3Us', 'Dil Dhoondta Hai', 'Mausam · Bhupinder, Lata'],
-  ['5kZ5o-oM0RI', 'Yeh Haseen Vadiyan', 'Roja · A.R. Rahman'],
-  ['259wjv5-5NE', 'Yun Hi Chala Chal', 'Swades · A.R. Rahman'],
-  ['9coA7bcpJII', 'Dil Chahta Hai', 'Dil Chahta Hai'],
-  ['deTVgOf2cWs', 'Kasto Mazza', 'Parineeta · Sonu Nigam, Shreya Ghoshal'],
-  ['dXpG0kavjUo', 'Yeh Ishq Hai', 'Jab We Met · Shreya Ghoshal'],
-  ['2mWaqsC3U7k', 'Phir Se Ud Chala', 'Rockstar · Mohit Chauhan'],
-  ['fdubeMFwuGs', 'Ilahi', 'Yeh Jawaani Hai Deewani'],
-];
