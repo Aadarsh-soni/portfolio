@@ -735,3 +735,13 @@ body.is-3d{--wall-w:clamp(230px,24vw,400px)}
 }
 .ringed{white-space:nowrap}
 .aa__note{left:44%;bottom:84%}
+/* hero only: one warm accent on the ink-and-paper page */
+.hero{--orange:#E2592B}
+.hero .hero__title .line--serif,.hero .aa__note{color:var(--orange)}
+.hero .ring path{stroke:var(--orange)}
+.hero .btn--solid{background:var(--orange);border-color:var(--orange);box-shadow:4px 4px 0 #16171a}
+.hero .btn--solid:hover{box-shadow:7px 7px 0 #16171a}
+.hero .hero__sub u{text-decoration-color:var(--orange)}
+.hero .hero__stats b{color:var(--orange)}
+.hero .hero__scroll{color:var(--orange)}
+.hero .hero__sub u{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'%3E%3Cpath d='M0 5 Q5 0 10 5 T20 5 T30 5 T40 5' fill='none' stroke='%23E2592B' stroke-width='1.8'/%3E%3C/svg%3E")}
