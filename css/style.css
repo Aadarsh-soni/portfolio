@@ -773,3 +773,12 @@ body.is-3d{--wall-w:clamp(230px,24vw,400px)}
 @media (max-width:820px){.quests{grid-template-columns:repeat(2,minmax(0,1fr))}.tcard{padding:12px}.tcard__n{font-size:1.1rem}}
 @media (min-width:1100px){.quests{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}.tcard{padding:13px 13px 12px}.tcard__t{font-size:1.08rem}.tcard__n{font-size:1.18rem}}
 .quests li:has([aria-disabled="true"]){order:9}
+/* side trails: bigger cards in two rows, three above and two wider ones below */
+@media (min-width:1100px){
+  .quests{grid-template-columns:repeat(6,minmax(0,1fr));gap:26px;max-width:1240px}
+  .quests li{grid-column:span 2}
+  .quests li:nth-child(n+4){grid-column:span 3}
+  .quests li:nth-child(n+4) .tcard__pics{aspect-ratio:2.1/1}
+  .tcard{padding:18px 18px 16px}
+  .tcard__t{font-size:1.45rem}.tcard__n{font-size:1.45rem}.tcard__go{font-size:.74rem}
+}
