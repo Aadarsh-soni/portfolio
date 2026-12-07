@@ -457,7 +457,7 @@
   /* the song itself plays from its official YouTube upload, in a small visible player; the site hosts no copy of it.
      Where that cannot work (phone-size screens, the page opened as a local file, embedding refused) the piano loop plays instead. */
   const YT_ID = 'doE6-zY2_ac', np = $('#np'); let yt = null, ytOK = false;
-  const piano = on => { if (on) music.play().catch(() => {}); gsap.to(music, { volume: on ? .15 : 0, duration: 1.6, ease: 'none', overwrite: true, onComplete() { if (!on) music.pause(); } }); };
+  const piano = on => { if (on) music.play().catch(() => {}); gsap.to(music, { volume: on ? .1 : 0, duration: 1.6, ease: 'none', overwrite: true, onComplete() { if (!on) music.pause(); } }); };
   function ytFail() { clearTimeout(ytT); ytOK = false; np.hidden = true; try { yt && yt.destroy && yt.destroy(); } catch (e) {} yt = null; if (soundOn) piano(true); }
   function ytMake() { yt = new YT.Player('ytp', { width: 200, height: 200, videoId: YT_ID, playerVars: { autoplay: 1, loop: 1, playlist: YT_ID, playsinline: 1, rel: 0 },
     events: { onReady(e) { clearTimeout(ytT); e.target.setVolume(16); soundOn ? e.target.playVideo() : e.target.pauseVideo(); }, onError: ytFail } }); }
@@ -469,7 +469,7 @@
   }
   function label() { $('.sound__txt', soundBtn).textContent = soundOn ? 'Sound on' : 'Sound off'; }
   function syncCamp() {
-    if (windGain) windGain.gain.linearRampToValueAtTime(soundOn ? (.05 * windLevel + .015) * (campOn ? .45 : 1) : 0, ac.currentTime + 1.2);
+    if (windGain) windGain.gain.linearRampToValueAtTime(soundOn ? (.012 * windLevel + .004) * (campOn ? .45 : 1) : 0, ac.currentTime + 1.2);
   }
   window.__wind = lvl => { windLevel = lvl; if (ac) syncCamp(); };
   window.__camp = on => { campOn = on; if (ac) syncCamp(); };
