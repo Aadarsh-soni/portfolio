@@ -12,6 +12,8 @@
   const W3D = window.World3D, USE3D = !REDUCED && !/[?&]2d\b/.test(location.search) && !!W3D && W3D.init($('#gl'), { mobile: !DESKTOP() });
   document.body.classList.toggle('is-3d', USE3D);
   if (USE3D) W3D.resize();
+  /* the altitude board is nailed to the rock, so it needs to know where the rope hangs */
+  if (USE3D) { const setRx = () => document.documentElement.style.setProperty('--rx', Math.round(W3D.stats().RX) + 'px'); setRx(); addEventListener('resize', setRx); }
   /* v5: one calm palette for the whole page, so every scene resolves to the same colours */
   if (USE3D) Object.keys(SCENES).forEach(k => { SCENES[k] = Object.assign({}, SCENES[k], { skyTop: '#FAFAF7', skyBot: '#FAFAF7', fx: 'none', jacket: '#16171a', lean: 0 }); });
   { const cl = $('#v5clouds'), shape = '<svg viewBox="0 0 200 80"><path d="M28 70 a22 22 0 0 1 4-43 a30 30 0 0 1 56-10 a26 26 0 0 1 46 8 a24 24 0 0 1 34 22 a20 20 0 0 1-8 23 Z" fill="#fff" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"/><path d="M52 58 h46 M112 58 h30" fill="none" stroke="#16171a" stroke-width="1.6" stroke-linecap="round"/></svg>';

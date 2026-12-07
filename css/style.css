@@ -791,3 +791,19 @@ body.is-3d{--wall-w:clamp(230px,24vw,400px)}
 .marquee--b .marquee__in span:nth-child(odd){color:var(--ink2)}
 .marquee--b{background:var(--ink);color:var(--cream);border:0}
 .marquee--b .marquee__in span:nth-child(odd){color:#B9BEB6}
+/* altitude meter as a trail signboard nailed to the rock face, left of the rope */
+@media (min-width:821px){
+  body.is-3d .alt{right:auto;bottom:auto;left:12px;top:92px;width:calc(var(--rx,170px) - 38px);min-width:104px;max-width:190px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:15px 12px 11px;box-shadow:4px 5px 0 var(--ink);rotate:-2.5deg;z-index:4}
+  body.is-3d .alt::before,body.is-3d .alt::after{content:"";position:absolute;top:6px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+  body.is-3d .alt::before{left:8px}body.is-3d .alt::after{right:8px}
+  body.is-3d .alt__k{opacity:1;color:var(--ink2)}
+  body.is-3d .alt__num{font-size:clamp(1.25rem,1.9vw,1.75rem)}
+  body.is-3d .alt__u{opacity:1;color:var(--ink2)}
+  body.is-3d .alt__row{gap:5px;flex-wrap:wrap}
+  body.is-3d .alt__where{display:block;margin-top:6px;padding-top:6px;border-top:1.5px dashed rgba(22,23,26,.35);font-size:.82rem;line-height:1.25}
+  body.is-3d .alt__where b{display:block;color:var(--ink);font-weight:700}
+  body.is-3d .alt__where span{display:block;max-width:100%;opacity:1;color:var(--ink2);font:500 1.05rem/1.15 Hand,cursive}
+  body.is-3d .alt__bar{background:rgba(22,23,26,.14);margin-top:8px}
+  body.is-3d .alt__bar i{background:var(--ink)}
+}
+@media (min-width:821px){body.is-3d .alt__row{flex-wrap:nowrap;gap:4px}body.is-3d .alt__num{font-size:clamp(1.05rem,1.7vw,1.7rem)}body.is-3d .alt{padding-inline:10px}}
