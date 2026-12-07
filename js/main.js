@@ -450,7 +450,7 @@
 
   /* ================= SOUND: soft wind (synthesised) under one calm piano track ================= */
   const soundBtn = $('#soundBtn'); let ac = null, windGain = null, windLevel = .35, soundOn = false, campOn = false;
-  const music = new Audio('assets/music/calm.m4a'); music.loop = true; music.preload = 'none'; music.volume = 0;
+  const music = new Audio('assets/music/trail.m4a'); music.loop = true; music.preload = 'none'; music.volume = 0;
   function label() { $('.sound__txt', soundBtn).textContent = soundOn ? 'Sound on' : 'Sound off'; }
   function syncCamp() {
     if (windGain) windGain.gain.linearRampToValueAtTime(soundOn ? (.05 * windLevel + .015) * (campOn ? .45 : 1) : 0, ac.currentTime + 1.2);
