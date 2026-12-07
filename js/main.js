@@ -473,8 +473,13 @@
   }
   window.__wind = lvl => { windLevel = lvl; if (ac) syncCamp(); };
   window.__camp = on => { campOn = on; if (ac) syncCamp(); };
+  /* browsers do not let a page make sound before the visitor has touched it, so sound comes on with the first click or key press.
+     Someone who switched it off is remembered and left in peace. */
+  const pref = v => { try { if (v === undefined) return localStorage.getItem('climb-sound'); localStorage.setItem('climb-sound', v); } catch (e) {} return null; };
+  const autoSound = e => { removeEventListener('pointerdown', autoSound, true); removeEventListener('keydown', autoSound, true); if (soundOn || pref() === 'off' || (e.target && e.target.closest && e.target.closest('#soundBtn'))) return; soundBtn.click(); };
+  addEventListener('pointerdown', autoSound, true); addEventListener('keydown', autoSound, true);
   soundBtn.addEventListener('click', () => {
-    soundOn = !soundOn;
+    soundOn = !soundOn; pref(soundOn ? 'on' : 'off');
     if (soundOn && !ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       const buf = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), d = buf.getChannelData(0); let last = 0;
