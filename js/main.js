@@ -454,6 +454,19 @@
   /* ================= SOUND: soft wind (synthesised) under one calm piano track ================= */
   const soundBtn = $('#soundBtn'); let ac = null, windGain = null, windLevel = .35, soundOn = false, campOn = false;
   const music = new Audio('assets/music/trail.m4a'); music.loop = true; music.preload = 'none'; music.volume = 0;
+  /* the song itself plays from its official YouTube upload, in a small visible player; the site hosts no copy of it.
+     Where that cannot work (phone-size screens, the page opened as a local file, embedding refused) the piano loop plays instead. */
+  const YT_ID = 'doE6-zY2_ac', np = $('#np'); let yt = null, ytOK = /^https?:$/.test(location.protocol) && DESKTOP() && !!np, ytT = 0;
+  const piano = on => { if (on) music.play().catch(() => {}); gsap.to(music, { volume: on ? .4 : 0, duration: 1.6, ease: 'none', overwrite: true, onComplete() { if (!on) music.pause(); } }); };
+  function ytFail() { clearTimeout(ytT); ytOK = false; np.hidden = true; try { yt && yt.destroy && yt.destroy(); } catch (e) {} yt = null; if (soundOn) piano(true); }
+  function ytMake() { yt = new YT.Player('ytp', { width: 200, height: 200, videoId: YT_ID, playerVars: { autoplay: 1, loop: 1, playlist: YT_ID, playsinline: 1, rel: 0 },
+    events: { onReady(e) { clearTimeout(ytT); e.target.setVolume(16); soundOn ? e.target.playVideo() : e.target.pauseVideo(); }, onError: ytFail } }); }
+  function ytPlay(on) {
+    if (!on) { np.hidden = true; try { yt && yt.pauseVideo && yt.pauseVideo(); } catch (e) {} return; }
+    np.hidden = false; if (yt) { try { yt.playVideo(); } catch (e) {} return; }
+    ytT = setTimeout(ytFail, 8000);
+    if (window.YT && YT.Player) ytMake(); else { window.onYouTubeIframeAPIReady = ytMake; const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = ytFail; document.head.appendChild(sc); }
+  }
   function label() { $('.sound__txt', soundBtn).textContent = soundOn ? 'Sound on' : 'Sound off'; }
   function syncCamp() {
     if (windGain) windGain.gain.linearRampToValueAtTime(soundOn ? (.05 * windLevel + .015) * (campOn ? .45 : 1) : 0, ac.currentTime + 1.2);
@@ -472,8 +485,8 @@
       windGain = ac.createGain(); windGain.gain.value = 0; src.connect(bp); bp.connect(windGain); windGain.connect(ac.destination); src.start();
     }
     if (ac) { ac.resume(); syncCamp(); }
-    if (soundOn) music.play().catch(() => {});
-    gsap.to(music, { volume: soundOn ? .4 : 0, duration: 1.6, ease: 'none', overwrite: true, onComplete() { if (!soundOn) music.pause(); } });
+    if (ytOK) ytPlay(soundOn); else piano(soundOn);
+    if (!soundOn) piano(false);
     soundBtn.setAttribute('aria-pressed', soundOn); label();
   });
 

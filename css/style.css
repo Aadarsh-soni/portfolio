@@ -826,3 +826,12 @@ body.is-3d *,body.is-3d *::before,body.is-3d *::after{backdrop-filter:none!impor
 .marquee--b .marquee__in span:nth-child(odd){color:#16171a;opacity:.72}
 /* the tape ends in a V cut, like tape torn off a roll, not a straight edge */
 .marquee{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,20px 50%)}
+/* now playing: the official YouTube player in a small pinned board, bottom right */
+.np{position:fixed;right:clamp(64px,6vw,96px);bottom:20px;z-index:12;width:262px;background:#fff;border:2px solid var(--ink);border-radius:10px;box-shadow:5px 5px 0 var(--ink);padding:9px 9px 9px;rotate:1.2deg}
+.np[hidden]{display:none}
+.np__k{font:600 .6rem var(--f-m);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.np__t{font:700 .92rem/1.2 var(--f-d);letter-spacing:-.01em;margin:1px 0 7px}
+.np__t span{display:block;font:500 1.05rem/1.1 Hand,cursive;color:var(--ink2)}
+.np__v{width:240px;height:200px;border-radius:6px;overflow:hidden;background:#16171a}
+.np__v iframe{display:block;width:240px;height:200px;border:0}
+.np{width:222px}.np__v,.np__v iframe{width:200px;height:200px}.np__t{font-size:.86rem}
