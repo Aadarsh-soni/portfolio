@@ -64,7 +64,7 @@
     </button>`).join('');
 
   const allSkills = SKILLS.flatMap(s => s.items);
-  $('#gearMarquee').innerHTML = [...allSkills, ...allSkills].map(s => `<span>${esc(s)}</span>`).join('');
+  $('#gearMarquee').innerHTML = [...allSkills, ...allSkills].map(s => `<span>${esc(s)}</span>`).join(''); { const r = allSkills.slice().reverse(); $('#gearMarquee2').innerHTML = [...r, ...r].map(s => `<span>${esc(s)}</span>`).join(''); }
   $('#pockets').innerHTML = SKILLS.map(s => `<div class="pocket" data-reveal><h3>${esc(s.pocket)}</h3><ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
 
   $('#storms').innerHTML = STORMS.map(s => `<article class="storm" data-reveal><span class="storm__n">STORM ${s.n}</span><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p><p class="storm__l"><b>What I kept</b>${esc(s.learned)}</p></article>`).join('');
@@ -130,13 +130,14 @@
   { const host = $('#flags'), fc = document.createElement('canvas'), x = fc.getContext('2d'); host.innerHTML = ''; host.appendChild(fc);
     const COL = [['#2a5ea8', '#0f2a55'], ['#fbfaf4', '#2f7d4f'], ['#cf3d2c', '#5e120b'], ['#2f7d4f', '#0f3a21'], ['#f0b33a', '#7d5206']], L = (a, b, t) => a + (b - a) * t;
     let fw = 0, fh = 0, vis = false, gust = 0, ly = scrollY, lt = 0, N = 9;
-    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); fw = host.clientWidth; fh = host.clientHeight; fc.width = Math.round(fw * d); fc.height = Math.round(fh * d); x.setTransform(d, 0, 0, d, 0, 0); N = Math.max(7, Math.round(fw / 92)); };
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 1.5); fw = host.clientWidth; fh = host.clientHeight; fc.width = Math.round(fw * d); fc.height = Math.round(fh * d); x.setTransform(d, 0, 0, d, 0, 0); N = Math.max(7, Math.round(fw / 92)); };
     const draw = now => { if (!vis) return; requestAnimationFrame(draw);
-      const t = now / 1000, dt = Math.min(.05, t - lt || .016); lt = t; const v = Math.abs(scrollY - ly) / dt; ly = scrollY; gust = L(gust, REDUCED ? 0 : Math.min(1, v / 2600), .06);
+      /* 30 frames a second is plenty for cloth, and leaves the scroll its share of the frame */
+      const t = now / 1000; if (t - lt < .03) return; const dt = Math.min(.1, t - lt || .033); lt = t; const v = Math.abs(scrollY - ly) / dt; ly = scrollY; gust = L(gust, REDUCED ? 0 : Math.min(.35, v / 9000), .08);
       const tt = REDUCED ? 0 : t, sag = fh * .3, str = s => [s * fw, 12 + sag * 4 * s * (1 - s) + Math.sin(tt * .9 + s * 5) * 2.5 * (1 + gust * 2)];
       x.clearRect(0, 0, fw, fh); x.lineJoin = x.lineCap = 'round';
       x.strokeStyle = '#16171a'; x.lineWidth = 1.6; x.beginPath(); for (let k = 0; k <= 40; k++) { const p = str(k / 40); k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); } x.stroke();
-      const wd = Math.max(28, Math.min(52, fw / (N + 1) * .6)), hg = wd * 1.28, A = wd * (.09 + .22 * gust), om = 3 + 4 * gust, lean = wd * (.1 + .55 * gust), R = 7;
+      const wd = Math.max(28, Math.min(52, fw / (N + 1) * .6)), hg = wd * 1.28, A = wd * (.09 + .22 * gust), om = 3 + 4 * gust, lean = wd * (.1 + .55 * gust), R = 4;
       for (let i = 0; i < N; i++) { const sc = (i + 1) / (N + 1), TL = str(sc - wd / 2 / fw), TR = str(sc + wd / 2 / fw), col = COL[i % 5];
         const P = (a, w) => { const ph = tt * om - w * 2.4 - a * 1.3 + i * 1.7, ox = w * (lean + A * Math.sin(ph)); return [L(TL[0], TR[0], a) + ox, L(TL[1], TR[1], a) + w * hg * (1 - .08 * gust) + w * A * .3 * Math.cos(ph)]; };
         const edge = (a0, a1, w0, w1) => { x.beginPath(); for (let k = 0; k <= R; k++) { const p = P(a0, L(w0, w1, k / R)); k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); } for (let k = R; k >= 0; k--) { const p = P(a1, L(w0, w1, k / R)); x.lineTo(p[0], p[1]); } x.closePath(); };

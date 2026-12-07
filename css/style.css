@@ -782,3 +782,12 @@ body.is-3d{--wall-w:clamp(230px,24vw,400px)}
   .tcard{padding:18px 18px 16px}
   .tcard__t{font-size:1.45rem}.tcard__n{font-size:1.45rem}.tcard__go{font-size:.74rem}
 }
+/* calmer backdrop; skills strip fades out at both ends and repeats under the pockets */
+.v5-clouds i{opacity:.28!important}
+.v5-mt--far{opacity:.11}.v5-mt--near{opacity:.18}
+.marquee{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+.marquee--b{rotate:2deg;margin-top:44px;margin-bottom:0;background:#fff;color:var(--ink);border-block:2px solid var(--ink)}
+.marquee--b .marquee__in{animation-direction:reverse;animation-duration:46s}
+.marquee--b .marquee__in span:nth-child(odd){color:var(--ink2)}
+.marquee--b{background:var(--ink);color:var(--cream);border:0}
+.marquee--b .marquee__in span:nth-child(odd){color:#B9BEB6}

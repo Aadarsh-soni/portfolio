@@ -88,16 +88,16 @@
 
     /* weather on the way up: sun, then night, wind, rain, and sun again at the top */
     const night = sm(.15, .22, pC) * (1 - sm(.36, .43, pC)), wind = sm(.4, .46, pC) * (1 - sm(.57, .63, pC)), rain = sm(.6, .66, pC) * (1 - sm(.8, .86, pC)), sunK = (1 - sm(.09, .15, pC)) + sm(.87, .93, pC);
-    const nk = Math.round((night * .9 + rain * .45) * 50) / 50; if (nk !== nkLast) { nkLast = nk; document.documentElement.style.setProperty('--nk', nk); }
+    const nk = Math.round((night * .6 + rain * .22) * 50) / 50; if (nk !== nkLast) { nkLast = nk; document.documentElement.style.setProperty('--nk', nk); }
     c.strokeStyle = INK; c.fillStyle = PAPER;
     const skx = mobile ? W * .84 : W * .9, sky = mobile ? Hh * .24 : Hh * .2, sr = FH * .1;
     if (sunK > .01) { c.globalAlpha = sunK; c.lineWidth = lw; blob(skx, sky, sr, sr, 0); c.beginPath(); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832 + tSec * .15, r1 = sr * 1.35, r2 = sr * (k % 2 ? 1.7 : 1.95); c.moveTo(skx + Math.cos(a) * r1, sky + Math.sin(a) * r1); c.lineTo(skx + Math.cos(a) * r2, sky + Math.sin(a) * r2); } c.stroke(); }
     if (night > .01) {
       c.globalAlpha = night; c.lineWidth = lw; c.beginPath(); c.arc(skx, sky, sr, .9, 5.4); c.quadraticCurveTo(skx + sr * .15, sky, skx + Math.cos(.9) * sr, sky + Math.sin(.9) * sr); c.closePath(); c.fill(); c.stroke();
-      c.globalAlpha = night * .5; c.lineWidth = lw * .6; c.beginPath(); stars.forEach(([x, y, s2, ph]) => { const px = x * W, py = y * Hh, r = (3 + s2 * 4) * (.7 + .3 * Math.sin(tSec * 2 + ph)); c.moveTo(px - r, py); c.lineTo(px + r, py); c.moveTo(px, py - r); c.lineTo(px, py + r); }); c.stroke();
+      c.globalAlpha = night * .3; c.lineWidth = lw * .6; c.beginPath(); stars.forEach(([x, y, s2, ph]) => { const px = x * W, py = y * Hh, r = (3 + s2 * 4) * (.7 + .3 * Math.sin(tSec * 2 + ph)); c.moveTo(px - r, py); c.lineTo(px + r, py); c.moveTo(px, py - r); c.lineTo(px, py + r); }); c.stroke();
     }
-    if (wind > .01) { c.globalAlpha = wind * .32; c.lineWidth = lw * .7; c.beginPath(); gusts.forEach(([x, y, s2], i) => { const L = W * .22 * s2, px = ((x * 1.6 - tSec * .13 * (1 + s2 * .4)) % 1.6 + 1.6) % 1.6 * W - W * .3, py = y * Hh + Math.sin(tSec + i) * 6; c.moveTo(px + L, py); c.lineTo(px + 18, py); c.bezierCurveTo(px - 8, py, px - 8, py - 22, px + 10, py - 20); c.bezierCurveTo(px + 20, py - 18, px + 18, py - 8, px + 10, py - 9); }); c.stroke(); }
-    if (rain > .01) { c.globalAlpha = rain * .3; c.lineWidth = lw * .55; c.beginPath(); drops.forEach(([x, y, s2]) => { const py = ((y + tSec * .9 * s2) % 1) * (Hh + 40) - 20, px = x * (W + 160) - py * .22; c.moveTo(px, py); c.lineTo(px - 5 * s2, py + 22 * s2); }); c.stroke(); }
+    if (wind > .01) { c.globalAlpha = wind * .17; c.lineWidth = lw * .7; c.beginPath(); gusts.forEach(([x, y, s2], i) => { const L = W * .22 * s2, px = ((x * 1.6 - tSec * .13 * (1 + s2 * .4)) % 1.6 + 1.6) % 1.6 * W - W * .3, py = y * Hh + Math.sin(tSec + i) * 6; c.moveTo(px + L, py); c.lineTo(px + 18, py); c.bezierCurveTo(px - 8, py, px - 8, py - 22, px + 10, py - 20); c.bezierCurveTo(px + 20, py - 18, px + 18, py - 8, px + 10, py - 9); }); c.stroke(); }
+    if (rain > .01) { c.globalAlpha = rain * .15; c.lineWidth = lw * .55; c.beginPath(); drops.forEach(([x, y, s2]) => { const py = ((y + tSec * .9 * s2) % 1) * (Hh + 40) - 20, px = x * (W + 160) - py * .22; c.moveTo(px, py); c.lineTo(px - 5 * s2, py + 22 * s2); }); c.stroke(); }
     c.globalAlpha = 1;
 
     /* ground */
