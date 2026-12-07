@@ -807,3 +807,6 @@ body.is-3d{--wall-w:clamp(230px,24vw,400px)}
   body.is-3d .alt__bar i{background:var(--ink)}
 }
 @media (min-width:821px){body.is-3d .alt__row{flex-wrap:nowrap;gap:4px}body.is-3d .alt__num{font-size:clamp(1.05rem,1.7vw,1.7rem)}body.is-3d .alt{padding-inline:10px}}
+/* before the scripts run the page already wears the final look: paper, no old sky, no old climber */
+:root{--sky-top:#FAFAF7;--sky-bot:#FAFAF7}
+body.is-loading .climber,body.is-loading .wall__in{visibility:hidden}

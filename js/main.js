@@ -9,8 +9,8 @@
   const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(20261206);
   const lerp = (a, b, t) => a + (b - a) * t;
   gsap.registerPlugin(ScrollTrigger);
-  const W3D = window.World3D, USE3D = !REDUCED && !/[?&]2d\b/.test(location.search) && !!W3D && W3D.init($('#gl'), { mobile: !DESKTOP() });
-  document.body.classList.toggle('is-3d', USE3D);
+  const W3D = window.World3D, USE3D = !!W3D && W3D.init($('#gl'), { mobile: !DESKTOP() });
+  document.body.classList.toggle('is-3d', USE3D); if (USE3D && REDUCED) W3D.snap();
   if (USE3D) W3D.resize();
   /* the altitude board is nailed to the rock, so it needs to know where the rope hangs */
   if (USE3D) { const setRx = () => document.documentElement.style.setProperty('--rx', Math.round(W3D.stats().RX) + 'px'); setRx(); addEventListener('resize', setRx); }
