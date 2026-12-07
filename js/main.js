@@ -476,8 +476,12 @@
   /* browsers do not let a page make sound before the visitor has touched it, so sound comes on with the first click or key press.
      Someone who switched it off is remembered and left in peace. */
   const pref = v => { try { if (v === undefined) return localStorage.getItem('climb-sound'); localStorage.setItem('climb-sound', v); } catch (e) {} return null; };
-  const autoSound = e => { removeEventListener('pointerdown', autoSound, true); removeEventListener('keydown', autoSound, true); if (soundOn || pref() === 'off' || (e.target && e.target.closest && e.target.closest('#soundBtn'))) return; soundBtn.click(); };
+  const autoSound = e => { removeEventListener('pointerdown', autoSound, true); removeEventListener('keydown', autoSound, true); removeEventListener('touchend', autoSound, true); if (soundOn || pref() === 'off' || (e.target && e.target.closest && e.target.closest('#soundBtn'))) return; soundBtn.click(); };
   addEventListener('pointerdown', autoSound, true); addEventListener('keydown', autoSound, true);
+  addEventListener('touchend', autoSound, true);
+  /* try at once as well: browsers that already trust the site (a returning visitor, or one who allowed sound) let it through; the rest refuse and wait for the first touch */
+  if (pref() !== 'off') setTimeout(() => { if (soundOn) return; music.muted = true; const p = music.play(); if (!p || !p.then) { music.muted = false; return; }
+    p.then(() => { music.muted = false; const ok = !navigator.userActivation || navigator.userActivation.hasBeenActive; music.pause(); if (!ok && !soundOn) { music.volume = 0; music.play().then(() => { if (!soundOn) soundBtn.click(); }).catch(() => {}); } else if (!soundOn) soundBtn.click(); }).catch(() => { music.muted = false; }); }, 900);
   soundBtn.addEventListener('click', () => {
     soundOn = !soundOn; pref(soundOn ? 'on' : 'off');
     if (soundOn && !ac) {
