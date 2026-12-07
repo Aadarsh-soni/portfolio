@@ -218,7 +218,7 @@
     ctx.globalAlpha = 1;
     if (m === 'storm' && !REDUCED && t - lastFlash > 5 + Math.random() * 6) { lastFlash = t; gsap.fromTo('#flash', { opacity: .55 }, { opacity: 0, duration: .7, ease: 'power2.out' }); }
   }
-  if (!REDUCED) gsap.ticker.add(drawFx);
+  if (!REDUCED && !USE3D) gsap.ticker.add(drawFx);
 
   /* ================= SMOOTH SCROLL ================= */
   let lenis = null;
@@ -356,9 +356,12 @@
   let walkT = 0, curStop = -1, bubbleT = 0;
   const say = (txt, ms = 2800) => { bubble.textContent = txt; bubble.classList.remove('is-off'); clearTimeout(bubbleT); bubbleT = setTimeout(() => bubble.classList.add('is-off'), ms); };
   if (USE3D) { const OOPS = ['Arre! Dheere bhai 😅', 'Whoa. Slow down!', 'Itni jaldi kya hai?', 'Rope pakadne do yaar']; let oi = 0; W3D.onSlip = () => say(OOPS[oi++ % OOPS.length], 2600); }
+  const worldEl = document.querySelector('.world'), altEl = document.getElementById('alt');
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-off', !e.isIntersecting)), { rootMargin: '120px' }); document.querySelectorAll('.marquee, .voices').forEach(el => io.observe(el)); }
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate(self) {
     const p = self.progress;
-    root.style.setProperty('--p', p.toFixed(4));
+    /* set on the two places that read it, not on the root: a root variable restyles the whole page every scroll frame */
+    { const v = p.toFixed(4); if (worldEl) worldEl.style.setProperty('--p', v); if (altEl) altEl.style.setProperty('--p', v); }
     altNum.textContent = String(Math.round(215 + p * 5975)).padStart(4, '0');
     placeClimber(p, self.direction);
     document.body.classList.add('is-walking');
@@ -411,7 +414,7 @@
     /* mouse parallax + cursor */
     const cursorEl = $('#cursor'); let mx = 0, my = 0, tx = 0, ty = 0, cx = 0, cy = 0, px = 0, py = 0;
     addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; px = e.clientX; py = e.clientY; cursorEl.classList.add('is-on'); });
-    gsap.ticker.add(() => { mx += (tx - mx) * .06; my += (ty - my) * .06; root.style.setProperty('--mx', mx.toFixed(3)); root.style.setProperty('--my', my.toFixed(3)); cx += (px - cx) * .22; cy += (py - cy) * .22; cursorEl.style.transform = `translate3d(${cx}px,${cy}px,0)`; });
+    gsap.ticker.add(() => { if (!USE3D) { mx += (tx - mx) * .06; my += (ty - my) * .06; root.style.setProperty('--mx', mx.toFixed(3)); root.style.setProperty('--my', my.toFixed(3)); } cx += (px - cx) * .22; cy += (py - cy) * .22; cursorEl.style.transform = `translate3d(${cx}px,${cy}px,0)`; });
     document.addEventListener('pointerover', e => cursorEl.classList.toggle('is-big', !!e.target.closest('[data-cursor],a,button')));
   }
 
@@ -512,7 +515,9 @@
   }
   ScrollTrigger.addEventListener('refreshInit', () => { if (!document.body.classList.contains('is-loading')) buildWall(); });
   const num = $('#loaderNum'), lo = { v: 0 };
-  const ready = new Promise(r => { if (document.readyState === 'complete') r(); else addEventListener('load', r); setTimeout(r, 3500); });
+  /* start at once: fonts are inline, and waiting for every photo held the page still for seconds */
+  const ready = new Promise(r => requestAnimationFrame(() => r()));
+  { let rt = 0; document.addEventListener('load', e => { if (e.target && e.target.tagName === 'IMG') { clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 400); } }, true); }
   /* no loading screen: the page opens and the rope drops straight away */
   ready.then(() => start(false));
 })();

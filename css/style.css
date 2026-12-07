@@ -810,3 +810,19 @@ body.is-3d{--wall-w:clamp(230px,24vw,400px)}
 /* before the scripts run the page already wears the final look: paper, no old sky, no old climber */
 :root{--sky-top:#FAFAF7;--sky-bot:#FAFAF7}
 body.is-loading .climber,body.is-loading .wall__in{visibility:hidden}
+/* smoothness: the scene canvas repaints every frame, so nothing above it may blur what is behind */
+body.is-3d *,body.is-3d *::before,body.is-3d *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.marquee{-webkit-mask-image:none;mask-image:none;position:relative;contain:paint}
+.marquee__in,.voices__row{will-change:transform}
+.marquee.is-off .marquee__in,.voices.is-off .voices__row{animation-play-state:paused}
+.pocket li{transition:background .2s,color .2s}
+.pocket li:hover{transform:none}
+/* skills strips as site tape: black strip with caution edges above the pockets, yellow caution tape below */
+.marquee{padding:22px 0;border-radius:3px}
+.marquee::before,.marquee::after{content:"";position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(-45deg,#F5C518 0 14px,#16171a 14px 28px)}
+.marquee::before{top:0}.marquee::after{bottom:0}
+.marquee--b{background:#F5C518;color:#16171a}
+.marquee--b::before,.marquee--b::after{height:11px;background:repeating-linear-gradient(-45deg,#16171a 0 14px,#F5C518 14px 28px)}
+.marquee--b .marquee__in span:nth-child(odd){color:#16171a;opacity:.72}
+/* the tape ends in a V cut, like tape torn off a roll, not a straight edge */
+.marquee{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,20px 50%)}
