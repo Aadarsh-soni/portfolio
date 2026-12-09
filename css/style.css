@@ -878,3 +878,30 @@ body.is-3d *,body.is-3d *::before,body.is-3d *::after{backdrop-filter:none!impor
   .quests li:last-child:nth-child(odd){grid-column:1 / -1}
   .quests li:last-child:nth-child(odd) .tcard__pics{aspect-ratio:2.4/1}
 }
+/* ===== phones: content takes the whole screen; the rope and a small climber run down a thin strip on the left ===== */
+@media (max-width:820px){
+  body.is-3d .gl{left:0;top:0;right:auto;bottom:auto;width:66px;height:100svh;background:none!important;-webkit-mask-image:none;mask-image:none;z-index:3;pointer-events:none}
+  body.is-3d .wall{height:100svh;overflow:visible}
+  body.is-3d #trailhead{padding-top:92px}
+  body.is-3d .stop{padding-top:84px;padding-left:66px;padding-bottom:70px}
+  body.is-3d #solo{padding-top:84px}
+  body.is-3d .solo__track{padding-left:0}
+  .bubble{left:70%;right:auto;translate:0 0;max-width:200px;text-align:left;transform-origin:0 100%;border-radius:14px 14px 14px 2px}
+  /* altitude: a small pill in the top bar */
+  body.is-3d .alt{left:auto;right:64px;top:17px;bottom:auto;width:auto;min-width:0;rotate:0deg;padding:7px 11px;border-radius:99px;border:1px solid var(--line);box-shadow:none;background:#fff;z-index:30}
+  body.is-3d .alt::before,body.is-3d .alt::after{display:none}
+  body.is-3d .alt__where,body.is-3d .alt__bar{display:none}
+  body.is-3d .alt__num{font-size:.86rem}
+  body.is-3d .alt__u{font-size:.6rem}
+}
+@media (max-width:820px){
+  body.is-3d .bubble{left:64%!important;right:auto!important;translate:0 0!important;max-width:190px;text-align:left;transform-origin:0 100%;border-radius:14px 14px 14px 2px}
+  body.is-3d .gl{width:70px}
+  body.is-3d .stop{padding-left:68px}
+}
+@media (max-width:820px){
+  .quests li:last-child:nth-child(odd){grid-column:auto}
+  .quests li:last-child:nth-child(odd) .tcard__pics{aspect-ratio:4/3}
+  .quests li:has([aria-disabled="true"]){grid-column:1 / -1}
+  .quests li:has([aria-disabled="true"]) .tcard__pics{aspect-ratio:3.2/1}
+}

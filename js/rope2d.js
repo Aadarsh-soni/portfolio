@@ -15,8 +15,8 @@
   let fs = 0, fy = 0, fv = 0, ft = 0, cool = 2, flK = 0, scK = 0, lastSY = 0, sv = 0, canSlip = false;
 
   function layout() {
-    FH = mobile ? clamp(Hh * .46, 110, 190) : clamp(Hh * .31, 190, 300); U = FH / 2;
-    const gut = clamp(W * .34, 260, 620); RX = mobile ? W * .44 : gut * .4;
+    FH = mobile ? clamp(Hh * .115, 72, 96) : clamp(Hh * .31, 190, 300); U = FH / 2;
+    const gut = clamp(W * .34, 260, 620); RX = mobile ? 20 : gut * .4;
     GY = Hh * (mobile ? .9 : .87); HANG = Hh * .5 + FH * (mobile ? .52 : .6); TOP = (GY - HANG) / U + CL;
     const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7321);
     rows = [[TOP, -.14, 0]]; for (let y = TOP - .45; y > .5; y -= .5 + rnd() * .9) rows.push([y, -.34 - rnd() * .5, rnd()]); rows.push([0, -.5, 0]); rows.push([-14, -.5, 0]);
@@ -91,13 +91,13 @@
     const nk = Math.round((night * .6 + rain * .22) * 50) / 50; if (nk !== nkLast) { nkLast = nk; document.documentElement.style.setProperty('--nk', nk); }
     c.strokeStyle = INK; c.fillStyle = PAPER;
     const skx = mobile ? W * .84 : W * .9, sky = mobile ? Hh * .24 : Hh * .2, sr = FH * .1;
-    if (sunK > .01) { c.globalAlpha = sunK; c.lineWidth = lw; blob(skx, sky, sr, sr, 0); c.beginPath(); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832 + tSec * .15, r1 = sr * 1.35, r2 = sr * (k % 2 ? 1.7 : 1.95); c.moveTo(skx + Math.cos(a) * r1, sky + Math.sin(a) * r1); c.lineTo(skx + Math.cos(a) * r2, sky + Math.sin(a) * r2); } c.stroke(); }
-    if (night > .01) {
+    if (!mobile && sunK > .01) { c.globalAlpha = sunK; c.lineWidth = lw; blob(skx, sky, sr, sr, 0); c.beginPath(); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832 + tSec * .15, r1 = sr * 1.35, r2 = sr * (k % 2 ? 1.7 : 1.95); c.moveTo(skx + Math.cos(a) * r1, sky + Math.sin(a) * r1); c.lineTo(skx + Math.cos(a) * r2, sky + Math.sin(a) * r2); } c.stroke(); }
+    if (!mobile && night > .01) {
       c.globalAlpha = night; c.lineWidth = lw; c.beginPath(); c.arc(skx, sky, sr, .9, 5.4); c.quadraticCurveTo(skx + sr * .15, sky, skx + Math.cos(.9) * sr, sky + Math.sin(.9) * sr); c.closePath(); c.fill(); c.stroke();
       c.globalAlpha = night * .3; c.lineWidth = lw * .6; c.beginPath(); stars.forEach(([x, y, s2, ph]) => { const px = x * W, py = y * Hh, r = (3 + s2 * 4) * (.7 + .3 * Math.sin(tSec * 2 + ph)); c.moveTo(px - r, py); c.lineTo(px + r, py); c.moveTo(px, py - r); c.lineTo(px, py + r); }); c.stroke();
     }
-    if (wind > .01) { c.globalAlpha = wind * .17; c.lineWidth = lw * .7; c.beginPath(); gusts.forEach(([x, y, s2], i) => { const L = W * .22 * s2, px = ((x * 1.6 - tSec * .13 * (1 + s2 * .4)) % 1.6 + 1.6) % 1.6 * W - W * .3, py = y * Hh + Math.sin(tSec + i) * 6; c.moveTo(px + L, py); c.lineTo(px + 18, py); c.bezierCurveTo(px - 8, py, px - 8, py - 22, px + 10, py - 20); c.bezierCurveTo(px + 20, py - 18, px + 18, py - 8, px + 10, py - 9); }); c.stroke(); }
-    if (rain > .01) { c.globalAlpha = rain * .15; c.lineWidth = lw * .55; c.beginPath(); drops.forEach(([x, y, s2]) => { const py = ((y + tSec * .9 * s2) % 1) * (Hh + 40) - 20, px = x * (W + 160) - py * .22; c.moveTo(px, py); c.lineTo(px - 5 * s2, py + 22 * s2); }); c.stroke(); }
+    if (!mobile && wind > .01) { c.globalAlpha = wind * .17; c.lineWidth = lw * .7; c.beginPath(); gusts.forEach(([x, y, s2], i) => { const L = W * .22 * s2, px = ((x * 1.6 - tSec * .13 * (1 + s2 * .4)) % 1.6 + 1.6) % 1.6 * W - W * .3, py = y * Hh + Math.sin(tSec + i) * 6; c.moveTo(px + L, py); c.lineTo(px + 18, py); c.bezierCurveTo(px - 8, py, px - 8, py - 22, px + 10, py - 20); c.bezierCurveTo(px + 20, py - 18, px + 18, py - 8, px + 10, py - 9); }); c.stroke(); }
+    if (!mobile && rain > .01) { c.globalAlpha = rain * .15; c.lineWidth = lw * .55; c.beginPath(); drops.forEach(([x, y, s2]) => { const py = ((y + tSec * .9 * s2) % 1) * (Hh + 40) - 20, px = x * (W + 160) - py * .22; c.moveTo(px, py); c.lineTo(px - 5 * s2, py + 22 * s2); }); c.stroke(); }
     c.globalAlpha = 1;
 
     /* ground */
@@ -114,7 +114,7 @@
     c.stroke(); c.globalAlpha = 1;
     /* the top: ledge line, peg and flag */
     const ty = Y(TOP); if (ty > -FH * 2) {
-      c.lineWidth = lw; c.beginPath(); c.moveTo(-10, ty); c.lineTo(RXe - .14 * U, ty); c.stroke();
+      c.lineWidth = lw; c.beginPath(); c.moveTo(-10, ty); c.lineTo(mobile ? W + 10 : RXe - .14 * U, ty); c.stroke();
       const px = RXe - .3 * U; c.fillStyle = INK; c.fillRect(px - 3, ty - U * .36, 6, U * .36);
       const fx = RXe - 2.3 * U, fy = ty - U * 2.7; c.beginPath(); c.moveTo(fx, ty); c.lineTo(fx, fy); c.stroke();
       /* the summit flag: an orange swallow-tail pennant that ripples from the pole outwards */
@@ -145,10 +145,10 @@
       const wv = waveT > 0 && cw < .2 && m2 < .5 ? 1 : 0; if (waveT > 0) waveT -= dt;
       wk.walk = lerp(wk.walk, walking ? 1 : 0, Math.min(1, dt * 8)); wk.wave = lerp(wk.wave, wv, Math.min(1, dt * 8));
       const xStart = W + FH * .45, eo = 1 - Math.pow(1 - wt, 2);
-      let x = lerp(xStart, RXe + FH * .5, eo); if (walking) stride += dt * 7.5;
+      let x = lerp(xStart, RXe + FH * (mobile ? .36 : .5), eo); if (walking) stride += dt * 7.5;
       canSlip = cw > .9 && pC > .05 && pC < .93 && it >= T_END;
       const jig = fs === 2 ? FH * .06 * Math.exp(-5 * ft) * Math.sin(17 * ft) : 0, hA = h - fy / U;
-      const hipY = feet - FH * .445 + fy + jig; x = lerp(x, ropeX(hipY) + FH * .25, grab); x = lerp(x, RXe - FH * .62, m2);
+      const hipY = feet - FH * .445 + fy + jig; x = lerp(x, ropeX(hipY) + FH * .25, grab); x = lerp(x, mobile ? RXe + FH * .3 : RXe - FH * .62, m2);
       const s = Math.sin(hA * 2.3), ws = Math.sin(stride), wc = Math.cos(stride), W1 = wk.walk, mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2] || 0, b[2] || 0, t)];
       /* standing, facing us */
       let hL = [-.135, .0], hR = [.135, .0], fL = [-.06, -.445, -1], fR = [.06, -.445, 1], kL = -.12, kR = .12, eL = .9, eR = -.9, face = 0, lean = 0;
